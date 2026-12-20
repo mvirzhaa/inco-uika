@@ -23,7 +23,10 @@ const basePath = rawBase && rawBase !== '/' ? '/' + rawBase.replace(/^\/+|\/+$/g
 async function createApp() {
   const app = express();
   app.locals.basePath = basePath;
-  if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? 1 : process.env.TRUST_PROXY);
+  if (process.env.TRUST_PROXY) {
+    const tp = process.env.TRUST_PROXY.trim();
+    app.set('trust proxy', tp === 'true' ? 1 : /^\d+$/.test(tp) ? parseInt(tp, 10) : tp);
+  }
   app.set('view engine', 'ejs');
   app.set('views', path.join(__dirname, 'views'));
   app.disable('x-powered-by');
