@@ -67,7 +67,7 @@
   var mapEl = $('#partner-map');
   if (mapEl && window.L) {
     var map = L.map(mapEl, { scrollWheelZoom: false, worldCopyJump: true }).setView([5, 105], 3);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 12, attribution: '&copy; OpenStreetMap' }).addTo(map);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap &copy; CARTO' }).addTo(map);
     var COL = { pt_internasional: '#116e63', pt_nasional: '#1fa593', industri_internasional: '#fda31b', industri_nasional: '#e48a00', pemerintah_lembaga: '#3b6fb6', konsorsium: '#8a5cc2' };
     fetch(BASE + '/api/map?lang=' + LANG).then(function (r) { return r.json(); }).then(function (d) {
       var pts = [];

@@ -40,13 +40,14 @@ async function createApp() {
   }
 
   app.use(helmet({
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
     contentSecurityPolicy: {
       useDefaults: true,
       directives: {
         'default-src': ["'self'"],
         'script-src': ["'self'"],
         'style-src': ["'self'", "'unsafe-inline'"],
-        'img-src': ["'self'", 'data:', 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org', 'https://i.ytimg.com', 'https://img.youtube.com'],
+        'img-src': ["'self'", 'data:', 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org', 'https://*.basemaps.cartocdn.com', 'https://i.ytimg.com', 'https://img.youtube.com'],
         'frame-src': ['https://www.youtube-nocookie.com'],
         'connect-src': ["'self'"],
         'font-src': ["'self'", 'data:'],
