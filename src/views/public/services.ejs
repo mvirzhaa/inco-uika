@@ -1,0 +1,17 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/page-head', { crumbs: [[t('Layanan & Panduan')], [label('SERVICE_SECTIONS', key)]], heading: label('SERVICE_SECTIONS', key) }) %>
+<div class="wrap layout">
+  <aside class="side">
+    <% let lg = ''; Object.entries(L.SERVICE_SECTIONS).forEach(([k, s]) => { if (s.group !== lg) { lg = s.group; %><h4><%= groupName(s.group) %></h4><% } %><a href="<%= u('/layanan/' + s.slug) %>" class="<%= k === key ? 'on' : '' %>"><%= label('SERVICE_SECTIONS', k) %></a><% }) %>
+  </aside>
+  <section>
+    <% if (!rows.length) { %><div class="empty"><%= t('Belum ada konten pada bagian ini.') %></div><% } else { %>
+    <div class="grid g2"><% rows.forEach((s) => { %><article class="card"><% if (s.image) { %><img class="img" src="<%= s.image %>" alt="" loading="lazy"><% } %><div class="body">
+      <h3><a href="<%= u('/layanan/' + slug + '/' + s.slug) %>"><%= tr(s, 'title') %></a></h3>
+      <% if (s.provider) { %><span class="meta"><%= s.provider %></span><% } %>
+      <p><%= H.truncate(tr(s, 'summary'), 150) %></p>
+      <% if (s.deadline) { %><span class="chip orange"><%= t('Batas') %>: <%= fmtDate(s.deadline) %></span><% } %></div></article><% }) %></div>
+    <% } %>
+  </section>
+</div>
+<%- include('../partials/foot') %>

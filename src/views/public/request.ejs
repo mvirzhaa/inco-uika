@@ -1,0 +1,60 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/page-head', { crumbs: [[t('Dokumen & Kerjasama')], [t(title)]], sub: t('Punya gagasan bermitra dengan perusahaan, kampus, atau lembaga tertentu? Sampaikan kepada INCO untuk dikaji dan dijajaki.') }) %>
+<div class="wrap layout">
+  <aside class="side">
+    <a href="<%= u('/kerjasama/ajukan') %>"><%= t('Pengajuan dari Mitra / Unit') %></a>
+    <a href="<%= u('/kerjasama/permintaan') %>" class="on"><%= t('Usulkan Kerjasama dengan Instansi Luar') %></a>
+    <a href="<%= u('/kerjasama/template') %>"><%= t('Template Draf Dokumen') %></a>
+    <a href="<%= u('/kerjasama/tracking') %>"><%= t('Tracking Status Pengajuan') %></a>
+    <h4><%= t('Alur') %></h4>
+    <p class="meta" style="padding:0 .6rem"><%= t('Diterima → Kajian kelayakan → Penjajakan dengan instansi → Review draf hukum → Penandatanganan → Selesai') %></p>
+  </aside>
+  <section>
+    <%- include('_errors') %>
+    <form class="form" method="post" enctype="multipart/form-data" action="<%= u('/kerjasama/permintaan') %>?_csrf=<%= csrf() %>" novalidate>
+      <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <fieldset><legend>1. <%= t('Data Pengusul') %></legend>
+        <div class="row">
+          <div class="field"><label for="requester_role"><%= t('Anda adalah') %></label><select id="requester_role" name="requester_role"><% Object.keys(L.REQUESTER_ROLES).forEach((k) => { %><option value="<%= k %>" <%= v.requester_role === k ? 'selected' : '' %>><%= label('REQUESTER_ROLES', k) %></option><% }) %></select></div>
+          <div class="field"><label for="contact_name"><%= t('Nama lengkap') %> <span class="req">*</span></label><input id="contact_name" name="contact_name" value="<%= v.contact_name || '' %>" required maxlength="150"></div>
+          <div class="field"><label for="contact_email">Email <span class="req">*</span></label><input id="contact_email" type="email" name="contact_email" value="<%= v.contact_email || '' %>" required maxlength="200"></div>
+          <div class="field"><label for="contact_phone"><%= t('Telepon / WhatsApp') %></label><input id="contact_phone" name="contact_phone" value="<%= v.contact_phone || '' %>" maxlength="50"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="faculty_id"><%= t('Fakultas / unit terkait') %></label><select id="faculty_id" name="faculty_id"><option value=""><%= t('Tidak ada / universitas') %></option><% faculties.forEach((f) => { %><option value="<%= f.id %>" <%= String(v.faculty_id) === String(f.id) ? 'selected' : '' %>><%= tr(f, 'name') %></option><% }) %></select></div>
+          <div class="field"><label for="requester_unit"><%= t('Program studi / unit (opsional)') %></label><input id="requester_unit" name="requester_unit" value="<%= v.requester_unit || '' %>" maxlength="200"></div>
+        </div>
+      </fieldset>
+      <fieldset><legend>2. <%= t('Instansi yang Dituju') %></legend>
+        <div class="row">
+          <div class="field"><label for="org_name"><%= t('Nama instansi') %> <span class="req">*</span></label><input id="org_name" name="org_name" list="org_suggest" value="<%= v.org_name || '' %>" required maxlength="200" autocomplete="off"><datalist id="org_suggest"></datalist>
+            <div id="org_exists" class="hint" hidden><%= t('Instansi ini sudah tercatat sebagai mitra UIKA. Usulan Anda akan dikaitkan dengan data mitra yang ada.') %></div></div>
+          <div class="field"><label for="org_country"><%= t('Negara') %></label><input id="org_country" name="org_country" value="<%= v.org_country || '' %>" maxlength="100"></div>
+          <div class="field"><label for="target_org_website">Website</label><input id="target_org_website" type="url" name="target_org_website" value="<%= v.target_org_website || '' %>" placeholder="https://" maxlength="300"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="target_contact_name"><%= t('Nama kontak di instansi (jika ada)') %></label><input id="target_contact_name" name="target_contact_name" value="<%= v.target_contact_name || '' %>" maxlength="150"></div>
+          <div class="field"><label for="target_contact_email"><%= t('Email kontak instansi') %></label><input id="target_contact_email" type="email" name="target_contact_email" value="<%= v.target_contact_email || '' %>" maxlength="200"></div>
+          <div class="field"><label for="target_contact_phone"><%= t('Telepon kontak instansi') %></label><input id="target_contact_phone" name="target_contact_phone" value="<%= v.target_contact_phone || '' %>" maxlength="50"></div>
+        </div>
+        <div class="checks"><label><input type="checkbox" name="has_prior_contact" id="has_prior_contact" data-toggle="prior_box" <%= v.has_prior_contact ? 'checked' : '' %>> <%= t('Saya/unit saya sudah pernah berkomunikasi dengan instansi ini') %></label></div>
+        <div class="field" id="prior_box"><label for="prior_contact_note"><%= t('Ceritakan komunikasi sebelumnya') %></label><textarea id="prior_contact_note" name="prior_contact_note" maxlength="1500"><%= v.prior_contact_note || '' %></textarea></div>
+      </fieldset>
+      <fieldset><legend>3. <%= t('Rencana Kerjasama') %></legend>
+        <div class="field"><label for="title"><%= t('Judul / tujuan kerjasama') %> <span class="req">*</span></label><input id="title" name="title" value="<%= v.title || '' %>" required maxlength="300"></div>
+        <div class="field"><span class="lbl"><%= t('Bidang kerjasama') %> <span class="req">*</span></span>
+          <div class="checks"><% Object.keys(L.COLLAB_SCOPES).forEach((k) => { %><label><input type="checkbox" name="scopes" value="<%= k %>" <%= (v.scopes || []).includes(k) ? 'checked' : '' %>> <%= label('COLLAB_SCOPES', k) %></label><% }) %></div></div>
+        <div class="row">
+          <div class="field"><label for="proposed_type"><%= t('Perkiraan jenis dokumen') %></label><select id="proposed_type" name="proposed_type"><% Object.keys(L.DOC_TYPES).forEach((k) => { %><option value="<%= k %>" <%= v.proposed_type === k ? 'selected' : '' %>><%= k %> — <%= docLong(k) %></option><% }) %></select></div>
+          <div class="field"><label for="proposed_duration"><%= t('Perkiraan jangka waktu') %></label><select id="proposed_duration" name="proposed_duration"><% L.COLLAB_DURATIONS.forEach((d) => { %><option value="<%= d %>" <%= v.proposed_duration === d ? 'selected' : '' %>><%= t(d) %></option><% }) %></select></div>
+        </div>
+        <div class="field"><label for="description"><%= t('Uraian rencana kerjasama') %> <span class="req">*</span></label><textarea id="description" name="description" required maxlength="6000"><%= v.description || '' %></textarea><small><%= t('Mengapa instansi ini? Bentuk kegiatan apa yang dibayangkan? Minimal 30 karakter.') %></small></div>
+        <div class="field"><label for="expected_benefits"><%= t('Manfaat yang diharapkan bagi UIKA dan instansi tersebut') %></label><textarea id="expected_benefits" name="expected_benefits" maxlength="4000"><%= v.expected_benefits || '' %></textarea></div>
+        <div class="field"><label for="file"><%= t('Lampiran pendukung (PDF/Word, maks. 10 MB)') %></label><input id="file" type="file" name="file" accept=".pdf,.doc,.docx"></div>
+      </fieldset>
+      <div class="checks"><label><input type="checkbox" name="consent" <%= v.consent ? 'checked' : '' %> required> <span><%= t('Saya menyetujui data pada formulir ini digunakan INCO UIKA untuk menindaklanjuti usulan, termasuk menghubungi saya. Saya memahami INCO yang akan menghubungi instansi tujuan, dan usulan ini belum merupakan kesepakatan kerjasama.') %></span></label></div>
+      <div><button class="btn btn-primary" type="submit"><%= t('Kirim Usulan') %></button></div>
+    </form>
+  </section>
+</div>
+<%- include('../partials/foot') %>

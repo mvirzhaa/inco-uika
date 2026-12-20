@@ -1,0 +1,11 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/page-head', { crumbs: [[t('Dokumen & Kerjasama')], [t(title)]] }) %>
+<div class="wrap" style="padding:3rem 0 4rem;max-width:760px;text-align:center">
+  <div class="alert ok"><%= (typeof kind !== 'undefined' && kind === 'initiative') ? t('Usulan Anda telah kami terima.') : t('Pengajuan Anda telah kami terima.') %></div>
+  <p><%= t('Simpan kode berikut untuk memantau status:') %></p>
+  <p><span class="codebox"><%= code %></span></p>
+  <p class="meta"><%= t('Gunakan kode ini bersama email {email} pada halaman tracking.', { email }) %></p>
+  <% if (typeof kind !== 'undefined' && kind === 'initiative') { %><p><%= t('INCO akan mengkaji kelayakan usulan terlebih dahulu sebelum menghubungi instansi yang dituju. Mohon tidak menghubungi instansi tersebut atas nama UIKA sebelum ada konfirmasi dari INCO.') %></p><% } %>
+  <p><a class="btn btn-green" href="<%= u('/kerjasama/tracking') %>"><%= t('Cek Status Pengajuan') %></a> <a class="btn btn-outline" href="<%= u('/') %>"><%= t('Kembali ke beranda') %></a></p>
+</div>
+<%- include('../partials/foot') %>

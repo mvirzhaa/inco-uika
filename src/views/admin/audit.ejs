@@ -1,0 +1,6 @@
+<%- include('../partials/admin-head', { title }) %>
+<div class="head"><h1>Log Aktivitas</h1></div>
+<div class="tw"><table class="t"><thead><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Konten</th><th>Keterangan</th><th>IP</th></tr></thead><tbody>
+<% rows.forEach((r) => { %><tr><td><%= fmtDateTime(r.created_at) %></td><td><%= r.user_name %></td><td><span class="chip gray"><%= r.action %></span></td><td><%= r.resource || '' %><%= r.record_id ? ' #' + r.record_id : '' %></td><td><%= r.detail || '' %></td><td class="meta"><%= r.ip || '' %></td></tr><% }) %>
+</tbody></table></div>
+<%- include('../partials/admin-foot') %>

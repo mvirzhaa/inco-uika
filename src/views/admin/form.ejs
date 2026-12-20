@@ -1,0 +1,47 @@
+<%- include('../partials/admin-head', { title, withEditor: R.fields.some((f) => f.type === 'richtext') }) %>
+<% const ro = !!(existing && existing.readOnly); const hasTr = R.fields.some((f) => f.tr); %>
+<div class="head"><h1><%= title %></h1><a class="btn sec sm" href="/admin/r/<%= R.key %>">← Kembali ke daftar</a></div>
+<% if (errors.length) { %><div class="alert err" role="alert"><b>Mohon periksa kembali:</b><ul><% errors.forEach((e) => { %><li><%= e %></li><% }) %></ul></div><% } %>
+<% if (ro) { %><div class="alert info">Anda hanya dapat melihat data ini. <%= user.role === 'unit' ? 'Operator unit hanya dapat mengubah dokumen berstatus draft atau dalam proses; hubungi editor INCO untuk perubahan lain.' : '' %></div><% } %>
+<% if (R.key === 'agreements' && chain) { %>
+<div class="card">
+  <h3>Rantai dokumen & implementasi</h3>
+  <ul class="chain">
+    <% (chain.ancestors || []).forEach((x) => { %><li><span class="node <%= x.doc_type %>"><span class="t"><%= x.doc_type %></span><a href="/admin/r/agreements/<%= x.id %>/edit"><%= x.number || H.truncate(x.title, 50) %></a></span><ul><% }) %>
+    <%- include('../partials/admin-node', { n: chain.tree, selfId: existing ? existing.id : null, canAdd: !!existing }) %>
+    <% (chain.ancestors || []).forEach(() => { %></ul></li><% }) %>
+  </ul>
+  <% if (chain.warnings && chain.warnings.length) { %><ul class="warnlist"><% chain.warnings.forEach((w) => { %><li><%= w %></li><% }) %></ul><% } %>
+  <% if (existing) { %><p class="meta" style="margin-bottom:0"><%= chain.summary.descendants || 0 %> dokumen turunan · <%= chain.summary.activities || 0 %> kegiatan. Gunakan “+ MoA / + PKS / + IA / + Kegiatan” untuk menambah turunan langsung.</p><% } %>
+</div>
+<% } else if (R.key === 'activities' && chain) { %>
+<div class="card"><h3>Dasar kerjasama kegiatan ini</h3>
+  <ul class="chain">
+    <% (chain.ancestors || []).forEach((x) => { %><li><span class="node <%= x.doc_type %>"><span class="t"><%= x.doc_type %></span><a href="/admin/r/agreements/<%= x.id %>/edit"><%= x.number || H.truncate(x.title, 50) %></a></span><ul><% }) %>
+    <li><span class="node <%= chain.self.doc_type %> self"><span class="t"><%= chain.self.doc_type %></span><a href="/admin/r/agreements/<%= chain.self.id %>/edit"><%= chain.self.number || H.truncate(chain.self.title, 50) %></a></span></li>
+    <% (chain.ancestors || []).forEach(() => { %></ul></li><% }) %>
+  </ul>
+  <% if (chain.warnings && chain.warnings.length) { %><ul class="warnlist"><% chain.warnings.forEach((w) => { %><li><%= w %></li><% }) %></ul><% } %>
+</div>
+<% } %>
+<form method="post" enctype="multipart/form-data" action="/admin/r/<%= R.key %><%= existing ? '/' + existing.id : '' %>?_csrf=<%= csrf() %>" class="card" id="main-form" novalidate>
+  <% if (values.from_submission) { %><input type="hidden" name="_from_submission" value="<%= values.from_submission %>"><div class="alert info">Dibuat dari pengajuan #<%= values.from_submission %>. Setelah disimpan, pengajuan akan otomatis terhubung ke dokumen ini.</div><% } %>
+  <div class="form">
+    <% R.fields.forEach((f) => { if (f.section) { %><h2 class="sec"><%= f.section %></h2><% return; } if (hiddenFields(f)) return; %><%- include('../partials/admin-field', { f }) %><% }) %>
+  </div>
+  <div class="actions">
+    <% if (!ro) { %><button class="btn" type="submit">Simpan</button><% } %>
+    <a class="btn sec" href="/admin/r/<%= R.key %>">Batal</a>
+    <% if (hasTr && !ro) { %>
+      <label class="meta" style="margin-left:auto">Terjemahan otomatis:
+        <select name="_tmode">
+          <option value="auto">Otomatis (isi sisi yang kosong / perbarui yang buatan mesin)</option>
+          <option value="force_en">Timpa English dari Indonesia</option>
+          <option value="force_id">Timpa Indonesia dari English</option>
+          <option value="off">Jangan terjemahkan</option>
+        </select></label>
+      <span class="chip <%= trInfo.enabled ? '' : 'red' %>" title="<%= trInfo.hint %>"><%= trInfo.enabled ? 'Penerjemah aktif' : 'Penerjemah belum aktif' %></span>
+    <% } %>
+  </div>
+</form>
+<%- include('../partials/admin-foot', { withEditor: R.fields.some((f) => f.type === 'richtext') }) %>

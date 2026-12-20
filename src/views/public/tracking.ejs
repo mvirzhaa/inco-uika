@@ -1,0 +1,23 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/page-head', { crumbs: [[t('Dokumen & Kerjasama')], [t(title)]] }) %>
+<div class="wrap" style="padding:2.4rem 0 3.5rem;max-width:820px">
+  <% if (error) { %><div class="alert err" role="alert"><%= error %></div><% } %>
+  <form class="form" method="post" action="<%= u('/kerjasama/tracking') %>?_csrf=<%= csrf() %>">
+    <div class="row">
+      <div class="field"><label for="code"><%= t('Kode pengajuan') %></label><input id="code" name="code" value="<%= code %>" placeholder="INCO-2026-XXXXXX" required maxlength="40"></div>
+      <div class="field"><label for="email">Email</label><input id="email" type="email" name="email" value="<%= email %>" required maxlength="200"></div>
+    </div>
+    <div><button class="btn btn-green" type="submit"><%= t('Cek Status') %></button></div>
+  </form>
+  <% if (result) { const s = result.s; const flow = L.SUBMISSION_FLOW[s.request_kind] || L.SUBMISSION_FLOW.proposal; %>
+    <hr style="margin:2rem 0;border:0;border-top:1px solid var(--line)">
+    <p><span class="chip"><%= label('SUBMISSION_KINDS', s.request_kind) %></span> <span class="chip orange"><%= label('SUBMISSION_STATUS', s.status) %></span></p>
+    <h2><%= s.title %></h2>
+    <p class="meta"><%= s.org_name %> · <%= t('diajukan') %> <%= fmtDate(s.created_at) %></p>
+    <ol class="timeline">
+      <% result.logs.forEach((l, i) => { %><li class="<%= i === result.logs.length - 1 ? 'last' : '' %>"><b><%= label('SUBMISSION_STATUS', l.status) %></b> <small class="meta"><%= fmtDateTime(l.created_at) %></small><% if (l.note) { %><br><%= l.note %><% } %></li><% }) %>
+    </ol>
+    <p class="meta"><%= t('Tahapan berikutnya biasanya:') %> <%= flow.map((k) => label('SUBMISSION_STATUS', k)).join(' → ') %></p>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>

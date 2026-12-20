@@ -1,0 +1,29 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/page-head', { crumbs: [[t('Dokumen & Kerjasama')], [t(title)]], sub: t('Realisasi kerjasama di bidang pendidikan, penelitian, dan pengabdian masyarakat.') }) %>
+<div class="wrap" style="padding:2.2rem 0 3.5rem">
+  <div class="tabs">
+    <a href="<%= qs({ kategori: '' }) %>" class="<%= !f.kategori ? 'on' : '' %>"><%= t('Semua') %></a>
+    <% Object.keys(L.ACTIVITY_CATEGORIES).forEach((k) => { %><a href="<%= qs({ kategori: k }) %>" class="<%= f.kategori === k ? 'on' : '' %>"><%= label('ACTIVITY_CATEGORIES', k) %> (<%= tot[k] || 0 %>)</a><% }) %>
+  </div>
+  <form class="filters" method="get">
+    <% if (f.kategori) { %><input type="hidden" name="kategori" value="<%= f.kategori %>"><% } %>
+    <label><%= t('Cari') %><input type="search" name="q" value="<%= f.q %>"></label>
+    <label><%= t('Tahun') %><select name="tahun"><option value=""><%= t('Semua') %></option><% years.forEach((y) => { %><option <%= String(f.tahun) === String(y.y) ? 'selected' : '' %>><%= y.y %></option><% }) %></select></label>
+    <label><%= t('Fakultas') %><select name="fakultas"><option value=""><%= t('Semua') %></option><% faculties.forEach((x) => { %><option value="<%= x.id %>" <%= String(f.fakultas) === String(x.id) ? 'selected' : '' %>><%= tr(x, 'name') %></option><% }) %></select></label>
+    <button class="btn btn-green btn-sm" type="submit"><%= t('Terapkan') %></button>
+  </form>
+  <% if (!rows.length) { %><div class="empty"><%= t('Belum ada kegiatan yang dipublikasikan.') %></div><% } else { %>
+  <div class="grid g3">
+    <% rows.forEach((a) => { %><article class="card">
+      <% if (a.image) { %><img class="img" src="<%= a.image %>" alt="" loading="lazy"><% } %>
+      <div class="body">
+        <span><span class="chip"><%= label('ACTIVITY_CATEGORIES', a.category) %></span> <span class="chip gray"><%= a.type %></span></span>
+        <h3><a href="<%= u('/kerjasama/realisasi/' + a.slug) %>"><%= tr(a, 'title') %></a></h3>
+        <span class="meta"><%= a.partner_name ? tr({ n: a.partner_name, n_en: a.partner_name_en }, 'n') : '' %><% if (a.start_date) { %> · <%= fmtDate(a.start_date) %><% } %></span>
+        <span class="chip <%= a.status === 'selesai' ? 'gray' : 'orange' %>"><%= label('ACTIVITY_STATUS', a.status) %></span>
+      </div></article><% }) %>
+  </div>
+  <%- include('../partials/pager', { pg, qs }) %>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>

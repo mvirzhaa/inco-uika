@@ -1,0 +1,32 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/page-head', { crumbs: [[t('Dokumen & Kerjasama')], [t('Repositori Dokumen'), '/kerjasama/dokumen']], heading: tr(a, 'title') }) %>
+<div class="wrap" style="padding:2.4rem 0 3.5rem">
+  <div class="grid g2" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
+    <div>
+      <p><span class="chip"><%= docLong(a.doc_type) %></span> <span class="chip <%= a.eff_status === 'aktif' ? '' : 'red' %>"><%= label('AGREEMENT_STATUS', a.eff_status) %></span></p>
+      <dl class="kv">
+        <dt><%= t('Nomor dokumen') %></dt><dd><%= a.number || '—' %></dd>
+        <dt><%= t('Mitra') %></dt><dd><a href="<%= u('/mitra/' + a.partner_slug) %>"><%= tr({ n: a.partner_name, n_en: a.partner_name_en }, 'n') %></a>, <%= isEn ? (a.partner_country_en || a.partner_country) : a.partner_country %></dd>
+        <dt><%= t('Tingkat') %></dt><dd><%= label('AGREEMENT_LEVELS', a.level) %></dd>
+        <dt><%= t('Unit pelaksana') %></dt><dd><%= a.prodi_name ? tr({ n: a.prodi_name, n_en: a.prodi_name_en }, 'n') : a.faculty_name ? tr({ n: a.faculty_name, n_en: a.faculty_name_en }, 'n') : (a.unit_name || t('Universitas')) %></dd>
+        <dt><%= t('Tanggal penandatanganan') %></dt><dd><%= a.signed_date ? fmtDate(a.signed_date) : '—' %></dd>
+        <dt><%= t('Masa berlaku') %></dt><dd><%= a.start_date ? fmtDate(a.start_date) : '—' %> – <%= a.end_date ? fmtDate(a.end_date) : '—' %></dd>
+        <% if (tr(a, 'scope')) { %><dt><%= t('Ruang lingkup') %></dt><dd><%= tr(a, 'scope') %></dd><% } %>
+      </dl>
+      <% if (tr(a, 'description')) { %><div class="prose"><%- H.cleanRich(tr(a, 'description')) %></div><% } %>
+      <% if (a.file) { %><p><a class="btn btn-green" href="<%= a.file %>" rel="noopener"><%= t('Unduh dokumen') %></a></p><% } %>
+      <% if (news.length) { %><h3><%= t('Berita terkait') %></h3><ul><% news.forEach((n) => { %><li><a href="<%= u('/berita/' + n.slug) %>"><%= tr(n, 'title') %></a> <small class="meta">· <%= fmtDate(n.published_at) %></small></li><% }) %></ul><% } %>
+    </div>
+    <div>
+      <h2><%= t('Rantai Dokumen & Implementasi') %></h2>
+      <p class="meta"><%= t('MoU → MoA → PKS/IA → kegiatan. Dokumen ini disorot.') %></p>
+      <ul class="chain">
+        <% (chain.ancestors || []).forEach((x) => { %><li><span class="node <%= x.doc_type %>"><span class="t"><%= x.doc_type %></span><a href="<%= u('/kerjasama/dokumen/' + x.id) %>"><%= x.number || tr(x, 'title') %></a></span><ul><% }) %>
+        <%- include('../partials/chain-node', { n: chain.tree, selfId: a.id }) %>
+        <% (chain.ancestors || []).forEach(() => { %></ul></li><% }) %>
+      </ul>
+      <p class="meta"><%= t('{d} dokumen turunan · {k} kegiatan', { d: chain.summary.descendants || 0, k: chain.summary.activities || 0 }) %></p>
+    </div>
+  </div>
+</div>
+<%- include('../partials/foot') %>

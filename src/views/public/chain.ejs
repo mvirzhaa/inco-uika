@@ -1,0 +1,11 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/page-head', { crumbs: [[t('Dokumen & Kerjasama')], [t(title)]], sub: t('Hubungan MoU, MoA, PKS/IA dan kegiatan realisasinya, dikelompokkan per mitra.') }) %>
+<div class="wrap" style="padding:2.4rem 0 3.5rem">
+  <p><span class="node MoU"><span class="t">MoU</span></span> → <span class="node MoA"><span class="t">MoA</span></span> → <span class="node PKS"><span class="t">PKS/IA</span></span> → <span class="node act"><span class="t"><%= t('Kegiatan') %></span></span></p>
+  <% if (!groups.length) { %><div class="empty"><%= t('Belum ada dokumen yang dipublikasikan.') %></div><% } %>
+  <% groups.forEach((g) => { %>
+    <h2 style="margin-top:1.6rem"><a href="<%= u('/mitra/' + g.slug) %>"><%= tr({ n: g.name, n_en: g.name_en }, 'n') %></a></h2>
+    <ul class="chain"><% g.nodes.forEach((n) => { %><%- include('../partials/chain-node', { n }) %><% }) %></ul>
+  <% }) %>
+</div>
+<%- include('../partials/foot') %>

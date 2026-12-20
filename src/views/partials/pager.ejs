@@ -1,0 +1,9 @@
+<% if (pg.pages > 1) { %>
+<nav class="pager" aria-label="<%= t('Halaman') %>">
+  <% if (pg.page > 1) { %><a href="<%= qs({}) %>page=<%= pg.page - 1 %>" rel="prev">‹</a><% } %>
+  <% H.pageNumbers(pg.page, pg.pages).forEach((n) => { %>
+    <% if (n === '…') { %><span>…</span><% } else if (n === pg.page) { %><span class="cur" aria-current="page"><%= n %></span><% } else { %><a href="<%= qs({}) %>page=<%= n %>"><%= n %></a><% } %>
+  <% }) %>
+  <% if (pg.page < pg.pages) { %><a href="<%= qs({}) %>page=<%= pg.page + 1 %>" rel="next">›</a><% } %>
+</nav>
+<% } %>

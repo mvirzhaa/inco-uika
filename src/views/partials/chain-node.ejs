@@ -1,0 +1,20 @@
+<%# parameter: n (node), selfId (opsional) %>
+<li>
+  <span class="node <%= n.doc_type %> <%= (typeof selfId !== 'undefined' && selfId === n.id) ? 'self' : '' %>">
+    <span class="t"><%= n.doc_type %></span>
+    <a href="<%= u('/kerjasama/dokumen/' + n.id) %>"><%= n.number || tr(n, 'title') %></a>
+    <% if (n.number) { %><span><%= H.truncate(tr(n, 'title'), 70) %></span><% } %>
+    <span class="chip <%= n.eff_status === 'aktif' ? '' : n.eff_status === 'kedaluwarsa' ? 'red' : 'gray' %>"><%= label('AGREEMENT_STATUS', n.eff_status) %></span>
+    <% if (n.end_date) { %><small class="meta">→ <%= fmtDate(n.end_date) %></small><% } %>
+  </span>
+  <% if ((n.children && n.children.length) || (n.activities && n.activities.length)) { %>
+  <ul>
+    <% n.children.forEach((c) => { %><%- include('chain-node', { n: c, selfId: (typeof selfId !== 'undefined' ? selfId : null) }) %><% }) %>
+    <% (n.activities || []).forEach((a) => { %>
+      <li><span class="node act"><span class="t"><%= t('Kegiatan') %></span>
+        <% if (a.slug) { %><a href="<%= u('/kerjasama/realisasi/' + a.slug) %>"><%= tr(a, 'title') %></a><% } else { %><%= tr(a, 'title') %><% } %>
+        <span class="chip gray"><%= label('ACTIVITY_CATEGORIES', a.category) %></span></span></li>
+    <% }) %>
+  </ul>
+  <% } %>
+</li>

@@ -1,0 +1,15 @@
+<%- include('../partials/admin-head', { title }) %>
+<div class="head"><h1>Pesan Masuk</h1></div>
+<div class="grid2">
+  <div class="tw"><table class="t"><tbody>
+    <% if (!rows.length) { %><tr><td class="meta">Belum ada pesan.</td></tr><% } %>
+    <% rows.forEach((m) => { %><tr><td><a href="/admin/messages/<%= m.id %>"><%= m.is_read ? '' : '● ' %><b><%= m.subject || '(tanpa subjek)' %></b></a><br><span class="meta"><%= m.name %> · <%= fmtDateTime(m.created_at) %></span></td></tr><% }) %>
+  </tbody></table></div>
+  <div class="card"><% if (!open) { %><p class="meta">Pilih pesan di sebelah kiri.</p><% } else { %>
+    <h3><%= open.subject || '(tanpa subjek)' %></h3>
+    <p class="meta"><%= open.name %> · <a href="mailto:<%= open.email %>"><%= open.email %></a> · <%= fmtDateTime(open.created_at) %></p>
+    <p style="white-space:pre-wrap"><%= open.message %></p>
+    <form method="post" action="/admin/messages/<%= open.id %>/delete?_csrf=<%= csrf() %>"><button class="btn danger sm" type="submit" data-confirm="Hapus pesan ini?">Hapus</button></form>
+  <% } %></div>
+</div>
+<%- include('../partials/admin-foot') %>

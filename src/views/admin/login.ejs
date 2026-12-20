@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Masuk — Admin INCO</title><link rel="stylesheet" href="/css/admin.css"></head>
+<body class="admin"><div class="login"><form class="box" method="post" action="/admin/login?_csrf=<%= csrf %>">
+  <img src="<%= (typeof settings !== 'undefined' && settings.logo) || '/img/uika-logo.png' %>" alt="UIKA">
+  <h1 style="margin:.2rem 0 .6rem">Masuk Admin INCO</h1>
+  <% if (error) { %><div class="alert err" role="alert"><%= error %></div><% } %>
+  <label for="email">Email</label><input id="email" type="email" name="email" value="<%= email %>" required autocomplete="username" autofocus>
+  <label for="password">Kata sandi</label><input id="password" type="password" name="password" required autocomplete="current-password">
+  <button class="btn" type="submit">Masuk</button>
+  <p class="meta" style="margin-top:1rem"><a href="/">← Kembali ke website</a></p>
+</form></div></body></html>

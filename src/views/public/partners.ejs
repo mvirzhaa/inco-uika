@@ -1,0 +1,49 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/page-head', { crumbs: [[t('Mitra Kerjasama')], [label('PARTNER_CATEGORIES', key)]], heading: label('PARTNER_CATEGORIES', key) }) %>
+<div class="wrap layout">
+  <aside class="side" aria-label="<%= t('Kategori mitra') %>">
+    <% let lastGroup = ''; Object.entries(L.PARTNER_CATEGORIES).forEach(([k, c]) => { if (c.group !== lastGroup) { lastGroup = c.group; %><h4><%= groupName(c.group) %></h4><% } %>
+      <a href="<%= u('/mitra/' + c.slug) %>" class="<%= k === key ? 'on' : '' %>"><%= label('PARTNER_CATEGORIES', k) %></a>
+    <% }) %>
+  </aside>
+  <section>
+    <form class="filters" method="get" data-autosubmit>
+      <label><%= t('Cari') %><input type="search" name="q" value="<%= f.q %>" placeholder="<%= t('Nama mitra') %>"></label>
+      <% const isPT = key.startsWith('pt_'), isInd = key.startsWith('industri'); %>
+      <% if (key === 'pt_internasional' || key === 'industri_internasional') { %>
+        <label><%= t('Benua') %><select name="continent"><option value=""><%= t('Semua') %></option><% opts.continents.forEach((c) => { %><option value="<%= c %>" <%= f.continent === c ? 'selected' : '' %>><%= c %></option><% }) %></select></label>
+        <label><%= t('Negara') %><select name="country"><option value=""><%= t('Semua') %></option><% opts.countries.forEach((c) => { %><option value="<%= c %>" <%= f.country === c ? 'selected' : '' %>><%= c %></option><% }) %></select></label>
+      <% } %>
+      <% if (key === 'pt_nasional') { %>
+        <label><%= t('Pulau') %><select name="island"><option value=""><%= t('Semua') %></option><% opts.islands.forEach((c) => { %><option value="<%= c %>" <%= f.island === c ? 'selected' : '' %>><%= c %></option><% }) %></select></label>
+        <label><%= t('Provinsi') %><select name="province"><option value=""><%= t('Semua') %></option><% opts.provinces.forEach((c) => { %><option value="<%= c %>" <%= f.province === c ? 'selected' : '' %>><%= c %></option><% }) %></select></label>
+      <% } %>
+      <% if (isInd) { %>
+        <label><%= t('Sektor') %><select name="sector"><option value=""><%= t('Semua') %></option><% opts.sectors.forEach((c) => { %><option value="<%= c %>" <%= f.sector === c ? 'selected' : '' %>><%= c %></option><% }) %></select></label>
+      <% } %>
+      <% if (key === 'pemerintah_lembaga') { %>
+        <label><%= t('Jenis lembaga') %><select name="org_type"><option value=""><%= t('Semua') %></option><% opts.org_types.forEach((c) => { %><option value="<%= c %>" <%= f.org_type === c ? 'selected' : '' %>><%= c %></option><% }) %></select></label>
+      <% } %>
+      <label><%= t('Fakultas') %><select name="faculty"><option value=""><%= t('Semua') %></option><% faculties.forEach((x) => { %><option value="<%= x.id %>" <%= String(f.faculty) === String(x.id) ? 'selected' : '' %>><%= tr(x, 'name') %></option><% }) %></select></label>
+      <label><%= t('Status') %><select name="status"><option value=""><%= t('Semua') %></option><option value="aktif" <%= f.status === 'aktif' ? 'selected' : '' %>><%= t('Ada kerjasama aktif') %></option></select></label>
+      <button class="btn btn-green btn-sm" type="submit"><%= t('Terapkan') %></button>
+    </form>
+    <p class="meta"><%= t('{n} mitra ditemukan', { n: pg.total }) %></p>
+    <% if (!rows.length) { %><div class="empty"><%= t('Belum ada mitra pada kategori ini.') %></div><% } else { %>
+    <div class="grid g3">
+      <% rows.forEach((p) => { %>
+      <article class="card"><div class="body">
+        <div style="display:flex;gap:.8rem;align-items:center">
+          <% if (p.logo) { %><img src="<%= p.logo %>" alt="" style="width:56px;height:56px;object-fit:contain" loading="lazy"><% } %>
+          <h3><a href="<%= u('/mitra/' + p.slug) %>"><%= tr(p, 'name') %></a></h3>
+        </div>
+        <span class="meta"><%= [p.city, tr(p, 'country')].filter(Boolean).join(', ') %><% if (p.sector) { %> · <%= p.sector %><% } %></span>
+        <span><span class="chip <%= p.active_docs ? '' : 'gray' %>"><%= p.active_docs ? t('{n} dokumen aktif', { n: p.active_docs }) : t('Belum ada dokumen aktif') %></span></span>
+      </div></article>
+      <% }) %>
+    </div>
+    <%- include('../partials/pager', { pg, qs: locals.qs }) %>
+    <% } %>
+  </section>
+</div>
+<%- include('../partials/foot') %>

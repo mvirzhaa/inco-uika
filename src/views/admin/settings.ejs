@@ -1,0 +1,28 @@
+<%- include('../partials/admin-head', { title }) %>
+<div class="head"><h1>Pengaturan Situs</h1></div>
+<% if (errors.length) { %><div class="alert err" role="alert"><ul><% errors.forEach((e) => { %><li><%= e %></li><% }) %></ul></div><% } %>
+<form method="post" enctype="multipart/form-data" action="/admin/settings?_csrf=<%= csrf() %>" novalidate>
+<% groups.forEach((g) => { %>
+  <div class="card"><h2 style="margin-top:0"><%= g.title %></h2><div class="form">
+  <% g.items.forEach((it) => { const v = (k) => (values[k] === undefined || values[k] === null ? '' : values[k]); %>
+    <% if (it.type === 'image') { %>
+      <div class="f half"><label for="s_<%= it.key %>"><%= it.label %></label>
+        <% if (v(it.key)) { %><div class="curfile"><img src="<%= v(it.key) %>" alt=""><label style="font-weight:400"><input type="checkbox" name="remove_<%= it.key %>"> hapus</label></div><% } %>
+        <input type="file" id="s_<%= it.key %>" name="<%= it.key %>" accept="image/jpeg,image/png,image/webp,image/gif"></div>
+    <% } else if (it.tr) { %>
+      <div class="f"><span class="lbl"><%= it.label %></span><div class="trf" data-tr data-name="<%= it.key %>" data-html="0"><div class="cols">
+        <% [['id', 'Bahasa Indonesia', it.key], ['en', 'English', it.key + '_en']].forEach(([lg, lb, nm]) => { %><div class="col"><div class="lbl2"><%= lb %></div>
+          <% if (it.type === 'textarea') { %><textarea id="f_<%= nm %>" name="<%= nm %>" rows="3" data-lang="<%= lg %>"><%= v(nm) %></textarea><% } else { %><input id="f_<%= nm %>" name="<%= nm %>" value="<%= v(nm) %>" data-lang="<%= lg %>"><% } %></div><% }) %>
+      </div><div class="tools"><button type="button" class="btn sec sm" data-translate="id>en">Terjemahkan ID → EN</button><button type="button" class="btn sec sm" data-translate="en>id">Terjemahkan EN → ID</button><span class="meta" data-status></span></div></div></div>
+    <% } else { %>
+      <div class="f <%= it.type === 'textarea' ? '' : 'half' %>"><label for="s_<%= it.key %>"><%= it.label %></label>
+        <% if (it.type === 'textarea') { %><textarea id="s_<%= it.key %>" name="<%= it.key %>" rows="3"><%= v(it.key) %></textarea>
+        <% } else { %><input id="s_<%= it.key %>" name="<%= it.key %>" type="<%= ['url', 'email'].includes(it.type) ? it.type : 'text' %>" value="<%= v(it.key) %>"><% } %></div>
+    <% } %>
+  <% }) %></div></div>
+<% }) %>
+  <div class="actions"><button class="btn" type="submit">Simpan Pengaturan</button>
+    <label class="meta" style="margin-left:auto">Terjemahan otomatis: <select name="_tmode"><option value="auto">Otomatis</option><option value="force_en">Timpa English dari Indonesia</option><option value="force_id">Timpa Indonesia dari English</option><option value="off">Jangan terjemahkan</option></select></label>
+    <span class="chip <%= trInfo.enabled ? '' : 'red' %>" title="<%= trInfo.hint %>"><%= trInfo.enabled ? 'Penerjemah aktif' : 'Penerjemah belum aktif' %></span></div>
+</form>
+<%- include('../partials/admin-foot') %>

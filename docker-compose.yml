@@ -1,0 +1,43 @@
+# Menjalankan: aplikasi + PostgreSQL + LibreTranslate (penerjemah otomatis tanpa API berbayar).
+# 1) cp .env.example .env   (isi SESSION_SECRET dan POSTGRES_PASSWORD)
+# 2) docker compose up -d --build
+# 3) docker compose exec app node scripts/seed.js        (membuat admin pertama; sandi ditampilkan sekali)
+# 4) (opsional) docker compose exec app node scripts/seed-demo.js   (data contoh)
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: inco
+      POSTGRES_USER: inco
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?isi POSTGRES_PASSWORD di .env}
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inco -d inco"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  libretranslate:
+    image: libretranslate/libretranslate:latest
+    restart: unless-stopped
+    environment:
+      LT_LOAD_ONLY: en,id
+      LT_UPDATE_MODELS: "true"
+    volumes: [ltmodels:/home/libretranslate/.local]
+    # Unduhan model pertama kali memerlukan internet; tidak dibuka ke luar (hanya jaringan internal compose)
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://inco:${POSTGRES_PASSWORD}@db:5432/inco
+      LIBRETRANSLATE_URL: http://libretranslate:5000
+      UPLOAD_DIR: /app/uploads
+    volumes: [uploads:/app/uploads]
+    ports: ["127.0.0.1:3000:3000"]
+
+volumes: { dbdata: {}, ltmodels: {}, uploads: {} }

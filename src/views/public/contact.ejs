@@ -1,0 +1,29 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/page-head', { crumbs: [[t('Kontak')]] }) %>
+<div class="wrap" style="padding:2.4rem 0 3.5rem">
+  <div class="grid g2">
+    <div>
+      <h2><%= S('org_name') %></h2>
+      <dl class="kv">
+        <dt><%= t('Alamat') %></dt><dd><%= S('address') %></dd>
+        <dt>Email</dt><dd><a href="mailto:<%= settings.email %>"><%= settings.email %></a></dd>
+        <dt><%= t('Telepon') %></dt><dd><%= settings.phone %></dd>
+        <% if (S('office_hours')) { %><dt><%= t('Jam layanan') %></dt><dd><%= S('office_hours') %></dd><% } %>
+        <% [['instagram','Instagram'],['linkedin','LinkedIn'],['youtube','YouTube'],['facebook','Facebook'],['x_twitter','X']].filter(([k]) => settings[k]).forEach(([k, n]) => { %><dt><%= n %></dt><dd><a href="<%= settings[k] %>" rel="noopener" target="_blank"><%= settings[k] %></a></dd><% }) %>
+      </dl>
+    </div>
+    <div>
+      <% if (sent) { %><div class="alert ok"><%= t('Terima kasih. Pesan Anda telah kami terima.') %></div><% } %>
+      <%- include('_errors') %>
+      <form class="form" method="post" action="<%= u('/kontak') %>?_csrf=<%= csrf() %>">
+        <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="field"><label for="name"><%= t('Nama') %></label><input id="name" name="name" value="<%= v.name || '' %>" required maxlength="150"></div>
+        <div class="field"><label for="email">Email</label><input id="email" type="email" name="email" value="<%= v.email || '' %>" required maxlength="200"></div>
+        <div class="field"><label for="subject"><%= t('Subjek') %></label><input id="subject" name="subject" value="<%= v.subject || '' %>" maxlength="200"></div>
+        <div class="field"><label for="message"><%= t('Pesan') %></label><textarea id="message" name="message" required maxlength="5000"><%= v.message || '' %></textarea></div>
+        <div><button class="btn btn-primary" type="submit"><%= t('Kirim Pesan') %></button></div>
+      </form>
+    </div>
+  </div>
+</div>
+<%- include('../partials/foot') %>

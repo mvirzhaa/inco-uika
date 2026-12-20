@@ -1,0 +1,38 @@
+{
+  "name": "inco-uika",
+  "version": "1.0.0",
+  "description": "Website database kerjasama INCO UIKA (Node.js + PostgreSQL, dwibahasa, CMS admin)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node -e \"require('./src/migrate')().then(()=>process.exit(0))\"",
+    "seed": "node scripts/seed.js",
+    "seed:demo": "node scripts/seed-demo.js",
+    "seed:demo:clear": "node scripts/seed-demo.js --clear",
+    "create-admin": "node scripts/create-admin.js",
+    "check:i18n": "node scripts/check-i18n.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "compression": "^1.8.2",
+    "connect-pg-simple": "^10.0.0",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.19.0",
+    "helmet": "^9.0.0",
+    "leaflet": "^1.9.4",
+    "multer": "^2.5.0",
+    "pg": "^8.23.1",
+    "quill": "^2.0.3",
+    "sanitize-html": "^2.19.0",
+    "slugify": "^1.6.9"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
+}

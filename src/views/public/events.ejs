@@ -1,0 +1,13 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/page-head', { crumbs: [[t('Berita & Media')], [t(title)]] }) %>
+<div class="wrap" style="padding:2.4rem 0 3.5rem">
+  <h2><%= t('Agenda mendatang') %></h2>
+  <% if (!upcoming.length) { %><div class="empty"><%= t('Belum ada agenda mendatang.') %></div><% } else { %>
+  <div class="grid g3"><% upcoming.forEach((e) => { %><article class="card"><% if (e.image) { %><img class="img" src="<%= e.image %>" alt="" loading="lazy"><% } %><div class="body"><span class="chip orange"><%= label('EVENT_TYPES', e.event_type) %></span><h3><%= tr(e, 'title') %></h3>
+    <span class="meta"><%= fmtDateTime(e.start_at) %><% if (e.end_at) { %> – <%= fmtDateTime(e.end_at) %><% } %></span><% if (e.location) { %><span class="meta"><%= e.location %></span><% } %>
+    <p><%= H.truncate(tr(e, 'description'), 150) %></p><% if (H.safeUrl(e.link_url)) { %><a class="more" href="<%= H.safeUrl(e.link_url) %>" rel="noopener" target="_blank"><%= t('Info / pendaftaran') %> →</a><% } %></div></article><% }) %></div>
+  <% } %>
+  <% if (past.length) { %><h2 style="margin-top:2.4rem"><%= t('Agenda sebelumnya') %></h2>
+  <div class="table-wrap"><table class="t"><tbody><% past.forEach((e) => { %><tr><td><%= fmtDate(e.start_at) %></td><td><%= tr(e, 'title') %></td><td><%= e.location || '' %></td></tr><% }) %></tbody></table></div><% } %>
+</div>
+<%- include('../partials/foot') %>

@@ -1,0 +1,112 @@
+<%- include('../partials/head', { title: '', withMap: true }) %>
+<section class="hero" aria-label="<%= t('Sorotan') %>">
+  <% const fallback = [{ title: S('org_name'), subtitle: S('site_tagline'), cta_label: t('Lihat Dokumen Kerjasama'), cta_url: '/kerjasama/dokumen', cta2_label: t('Usulkan Kerjasama'), cta2_url: '/kerjasama/permintaan' }]; %>
+  <% (slides.length ? slides : fallback).forEach((s) => { %>
+  <div class="slide <%= s.image ? 'has-img' : '' %>" <% if (s.image) { %>style="background-image:url('<%= s.image %>')"<% } %>>
+    <div class="wrap">
+      <div class="kicker"><%= S('univ_name') %></div>
+      <h1><%= tr(s, 'title') %></h1>
+      <% if (tr(s, 'subtitle')) { %><p class="lead" style="color:#e9f6f3"><%= tr(s, 'subtitle') %></p><% } %>
+      <div class="ctas">
+        <% if (tr(s, 'cta_label') && s.cta_url) { %><a class="btn btn-primary" href="<%= H.safeUrl(s.cta_url) || u(s.cta_url) %>"><%= tr(s, 'cta_label') %></a><% } %>
+        <% if (tr(s, 'cta2_label') && s.cta2_url) { %><a class="btn btn-ghost" href="<%= H.safeUrl(s.cta2_url) || u(s.cta2_url) %>"><%= tr(s, 'cta2_label') %></a><% } %>
+      </div>
+    </div>
+  </div>
+  <% }) %>
+  <button class="hero-nav prev" type="button" aria-label="<%= t('Sebelumnya') %>">‹</button>
+  <button class="hero-nav next" type="button" aria-label="<%= t('Berikutnya') %>">›</button>
+  <div class="hero-dots"></div>
+</section>
+
+<section class="stats"><div class="wrap"><div class="grid" role="list">
+  <div class="stat" role="listitem"><b data-count="<%= st.campus %>">0</b><span><%= t('Kampus mitra (LN & DN)') %></span></div>
+  <div class="stat" role="listitem"><b data-count="<%= st.industry %>">0</b><span><%= t('Mitra industri') %></span></div>
+  <div class="stat" role="listitem"><b data-count="<%= st.agreements %>">0</b><span><%= t('MoU/MoA/IA aktif') %></span></div>
+  <div class="stat" role="listitem"><b data-count="<%= st.countries %>">0</b><span><%= t('Negara mitra') %></span></div>
+  <div class="stat" role="listitem"><b data-count="<%= mob.outbound %>">0</b><span><%= t('Mahasiswa outbound') %></span></div>
+  <div class="stat" role="listitem"><b data-count="<%= mob.inbound %>">0</b><span><%= t('Mahasiswa inbound') %></span></div>
+</div></div></section>
+
+<section class="section"><div class="wrap">
+  <div class="openbar">
+    <div><b><%= t('Ingin menjalin kerjasama dengan instansi tertentu?') %></b><br><%= t('Sivitas akademika dan masyarakat dapat mengusulkan kerjasama; INCO akan mengkaji dan menjajaki.') %></div>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+      <a class="btn btn-green" href="<%= u('/kerjasama/permintaan') %>"><%= t('Usulkan Kerjasama dengan Instansi Luar') %></a>
+      <a class="btn btn-outline" href="<%= u('/kerjasama/ajukan') %>"><%= t('Pengajuan dari Mitra') %></a>
+    </div>
+  </div>
+  <div class="section-head"><h2><%= t('Program Mobilitas Unggulan') %></h2><a href="<%= u('/program/outbound') %>"><%= t('Semua program') %> →</a></div>
+  <div class="grid g3">
+    <% [['student_exchange', '/program/outbound?jenis=student_exchange'], ['magang_internasional', '/program/outbound?jenis=magang_internasional'], ['program_jangka_pendek', '/program/outbound?jenis=program_jangka_pendek']].forEach(([k, href]) => { %>
+    <a class="card mobility-card" href="<%= u(href) %>" style="color:inherit;text-decoration:none">
+      <span class="num"><%= progCount[k] || 0 %></span>
+      <h3><%= label('PROGRAM_TYPES', k) %></h3>
+      <span class="more"><%= t('Lihat program') %> →</span>
+    </a>
+    <% }) %>
+  </div>
+  <% if (openCalls.length) { %>
+  <h3 style="margin-top:2rem"><%= t('Pendaftaran dibuka') %></h3>
+  <div class="grid g3">
+    <% openCalls.forEach((p) => { %>
+    <article class="card"><div class="body">
+      <span class="chip orange"><%= label('PROGRAM_STATUS', p.status) %></span>
+      <h3><a href="<%= u('/program/' + p.slug) %>"><%= tr(p, 'title') %></a></h3>
+      <p class="meta"><%= H.truncate(tr(p, 'summary'), 120) %></p>
+      <% if (p.deadline) { %><span class="meta"><%= t('Batas pendaftaran') %>: <b><%= fmtDate(p.deadline) %></b></span><% } %>
+    </div></article>
+    <% }) %>
+  </div>
+  <% } %>
+</div></section>
+
+<section class="section soft"><div class="wrap">
+  <div class="section-head"><h2><%= t('Peta Mitra Kerjasama') %></h2><a href="<%= u('/mitra/pt-internasional') %>"><%= t('Daftar mitra') %> →</a></div>
+  <div id="partner-map" class="map" role="region" aria-label="<%= t('Peta mitra kerjasama') %>"></div>
+  <p class="map-legend">
+    <% const cols = { pt_internasional: '#116e63', pt_nasional: '#1fa593', industri_internasional: '#fda31b', industri_nasional: '#e48a00', pemerintah_lembaga: '#3b6fb6', konsorsium: '#8a5cc2' }; %>
+    <% Object.keys(cols).forEach((k) => { %><span><i class="dot" style="background:<%= cols[k] %>"></i><%= label('PARTNER_CATEGORIES', k) %></span><% }) %>
+  </p>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="section-head"><h2><%= t('Berita & Pengumuman') %></h2><a href="<%= u('/berita') %>"><%= t('Semua berita') %> →</a></div>
+  <% if (!news.length) { %><div class="empty"><%= t('Belum ada berita.') %></div><% } else { %>
+  <div class="grid g3">
+    <% news.forEach((n) => { %>
+    <article class="card">
+      <% if (n.image) { %><img class="img" src="<%= n.image %>" alt="" loading="lazy"><% } %>
+      <div class="body">
+        <span class="chip"><%= label('NEWS_KINDS', n.kind) %></span>
+        <h3><a href="<%= u('/berita/' + n.slug) %>"><%= tr(n, 'title') %></a></h3>
+        <p class="meta"><%= fmtDate(n.published_at) %></p>
+        <p><%= H.truncate(tr(n, 'excerpt'), 140) %></p>
+      </div>
+    </article>
+    <% }) %>
+  </div>
+  <% } %>
+  <% if (events.length) { %>
+  <h3 style="margin-top:2rem"><%= t('Agenda mendatang') %></h3>
+  <div class="grid g3">
+    <% events.forEach((e) => { %>
+    <article class="card"><div class="body">
+      <span class="chip orange"><%= label('EVENT_TYPES', e.event_type) %></span>
+      <h3><a href="<%= u('/agenda') %>"><%= tr(e, 'title') %></a></h3>
+      <p class="meta"><%= fmtDateTime(e.start_at) %><% if (e.location) { %> · <%= e.location %><% } %></p>
+    </div></article>
+    <% }) %>
+  </div>
+  <% } %>
+</div></section>
+
+<% if (logos.length) { %>
+<section class="section soft"><div class="wrap">
+  <div class="section-head"><h2><%= t('Mitra Kami') %></h2></div>
+  <div class="logos" tabindex="0" aria-label="<%= t('Logo mitra') %>">
+    <% logos.forEach((p) => { %><a href="<%= u('/mitra/' + p.slug) %>" title="<%= tr(p, 'name') %>"><img src="<%= p.logo %>" alt="<%= tr(p, 'name') %>" loading="lazy"></a><% }) %>
+  </div>
+</div></section>
+<% } %>
+<%- include('../partials/foot', { withMap: true }) %>

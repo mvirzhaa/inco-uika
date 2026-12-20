@@ -1,0 +1,14 @@
+<%- include('../partials/admin-head', { title }) %>
+<div class="head"><h1>Pengajuan Kerjasama</h1></div>
+<form class="filters" method="get"><label>Status<select name="status"><option value="">Semua</option><% Object.keys(L.SUBMISSION_STATUS).forEach((k) => { %><option value="<%= k %>" <%= status === k ? 'selected' : '' %>><%= label('SUBMISSION_STATUS', k) %></option><% }) %></select></label><button class="btn sec sm" type="submit">Terapkan</button></form>
+<% if (!rows.length) { %><div class="card meta">Belum ada pengajuan.</div><% } else { %>
+<div class="tw"><table class="t"><thead><tr><th>Kode</th><th>Jenis</th><th>Judul</th><th>Instansi</th><th>Pengusul</th><th>Status</th><th>Masuk</th></tr></thead><tbody>
+<% rows.forEach((s) => { %><tr>
+  <td><a href="/admin/submissions/<%= s.id %>"><b><%= s.code %></b></a></td>
+  <td><span class="chip <%= s.request_kind === 'initiative' ? 'or' : 'blue' %>"><%= label('SUBMISSION_KINDS', s.request_kind) %></span></td>
+  <td><%= H.truncate(s.title, 70) %></td><td><%= s.org_name %><% if (s.existing_partner_id) { %> <span class="chip" title="Sudah tercatat sebagai mitra">mitra ada</span><% } %></td>
+  <td><%= s.contact_name %><br><span class="meta"><%= s.contact_email %></span></td>
+  <td><span class="chip <%= ['selesai'].includes(s.status) ? '' : s.status === 'ditolak' ? 'red' : 'or' %>"><%= label('SUBMISSION_STATUS', s.status) %></span></td>
+  <td><%= fmtDate(s.created_at) %></td></tr><% }) %>
+</tbody></table></div><% } %>
+<%- include('../partials/admin-foot') %>

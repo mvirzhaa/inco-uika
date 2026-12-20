@@ -1,0 +1,10 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/page-head', { crumbs: [[t('Berita & Media')], [t(title)]] }) %>
+<div class="wrap" style="padding:2.4rem 0 3.5rem">
+  <h2><%= t('Foto') %></h2>
+  <% if (!photos.length) { %><div class="empty"><%= t('Belum ada foto.') %></div><% } else { %>
+  <div class="gallery"><% photos.filter((g) => g.file).forEach((g) => { %><figure><img src="<%= g.file %>" alt="<%= tr(g, 'title') || tr(g, 'caption') %>" loading="lazy"><% if (tr(g, 'caption') || tr(g, 'title')) { %><figcaption><%= tr(g, 'caption') || tr(g, 'title') %></figcaption><% } %></figure><% }) %></div><% } %>
+  <% if (videos.length) { %><h2 style="margin-top:2rem"><%= t('Video') %></h2>
+  <div class="grid g2"><% videos.forEach((g) => { %><figure style="margin:0"><iframe class="video" src="https://www.youtube-nocookie.com/embed/<%= H.youtubeId(g.video_url) %>" title="<%= tr(g, 'title') %>" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption class="meta"><%= tr(g, 'title') %></figcaption></figure><% }) %></div><% } %>
+</div>
+<%- include('../partials/foot') %>

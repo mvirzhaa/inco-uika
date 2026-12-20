@@ -1,0 +1,11 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/page-head', { crumbs: [[t('Berita & Media')], [t(title)]] }) %>
+<div class="wrap" style="padding:2.2rem 0 3.5rem">
+  <div class="tabs"><a href="<%= qs({ jenis: '' }) %>" class="<%= !f.jenis ? 'on' : '' %>"><%= t('Semua') %></a><% Object.keys(L.NEWS_KINDS).forEach((k) => { %><a href="<%= qs({ jenis: k }) %>" class="<%= f.jenis === k ? 'on' : '' %>"><%= label('NEWS_KINDS', k) %></a><% }) %></div>
+  <form class="filters" method="get"><% if (f.jenis) { %><input type="hidden" name="jenis" value="<%= f.jenis %>"><% } %><label><%= t('Cari') %><input type="search" name="q" value="<%= f.q %>"></label><button class="btn btn-green btn-sm" type="submit"><%= t('Cari') %></button></form>
+  <% if (!rows.length) { %><div class="empty"><%= t('Belum ada berita.') %></div><% } else { %>
+  <div class="grid g3"><% rows.forEach((n) => { %><article class="card"><% if (n.image) { %><img class="img" src="<%= n.image %>" alt="" loading="lazy"><% } %><div class="body"><span class="chip"><%= label('NEWS_KINDS', n.kind) %></span><h3><a href="<%= u('/berita/' + n.slug) %>"><%= tr(n, 'title') %></a></h3><span class="meta"><%= fmtDate(n.published_at) %></span><p><%= H.truncate(tr(n, 'excerpt'), 150) %></p></div></article><% }) %></div>
+  <%- include('../partials/pager', { pg, qs }) %>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>

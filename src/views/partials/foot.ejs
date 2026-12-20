@@ -1,0 +1,34 @@
+</main>
+<%
+  const wa2 = (settings.whatsapp || '').replace(/\D/g, '');
+  const soc = [['instagram','Instagram'],['linkedin','LinkedIn'],['youtube','YouTube'],['facebook','Facebook'],['x_twitter','X']].filter(([k]) => settings[k]);
+%>
+<footer class="site-footer"><div class="wrap">
+  <div class="cols">
+    <div>
+      <h4><%= S('org_name') %></h4>
+      <p><%= S('footer_about', S('site_tagline')) %></p>
+      <% if (soc.length) { %><div class="social"><% soc.forEach(([k, n]) => { %><a href="<%= settings[k] %>" rel="noopener" target="_blank"><%= n %></a><% }) %></div><% } %>
+    </div>
+    <div><h4><%= t('Tentang Kami') %></h4><ul>
+      <li><a href="<%= u('/tentang/profil') %>"><%= t('Profil INCO') %></a></li>
+      <li><a href="<%= u('/tentang/struktur') %>"><%= t('Struktur Organisasi') %></a></li>
+      <li><a href="<%= u('/tentang/kebijakan') %>"><%= t('Kebijakan & Regulasi') %></a></li>
+      <li><a href="<%= u('/tentang/laporan') %>"><%= t('Laporan Kinerja') %></a></li></ul></div>
+    <div><h4><%= t('Kerjasama') %></h4><ul>
+      <li><a href="<%= u('/kerjasama/dokumen') %>"><%= t('Repositori Dokumen') %></a></li>
+      <li><a href="<%= u('/kerjasama/ajukan') %>"><%= t('Pengajuan dari Mitra / Unit') %></a></li>
+      <li><a href="<%= u('/kerjasama/permintaan') %>"><%= t('Usulkan Kerjasama dengan Instansi Luar') %></a></li>
+      <li><a href="<%= u('/kerjasama/tracking') %>"><%= t('Tracking Status Pengajuan') %></a></li>
+      <li><a href="<%= u('/program/outbound') %>"><%= t('Program Mobilitas') %></a></li></ul></div>
+    <div><h4><%= t('Kontak') %></h4>
+      <p><%= S('address') %><br><a href="mailto:<%= settings.email %>"><%= settings.email %></a><br><%= settings.phone %></p>
+      <p><%= S('office_hours') %></p></div>
+  </div>
+  <div class="copy"><span>© <%= new Date().getFullYear() %> <%= S('univ_name') %>. <%= t('Hak cipta dilindungi.') %></span><span><a href="/api/docs">API</a> · <a href="/admin">Admin</a></span></div>
+</div></footer>
+<% if (wa2) { %><a class="fab" href="https://wa.me/<%= wa2 %>" rel="noopener" target="_blank" aria-label="WhatsApp">WhatsApp</a><% } %>
+<% if (typeof withMap !== 'undefined' && withMap) { %><script src="/vendor/leaflet/leaflet.js"></script><% } %>
+<script src="/js/site.js" defer></script>
+<% if (typeof pageScript !== 'undefined' && pageScript) { %><script src="<%= pageScript %>" defer></script><% } %>
+</body></html>

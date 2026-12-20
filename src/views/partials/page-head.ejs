@@ -1,0 +1,5 @@
+<section class="page-head"><div class="wrap">
+  <% if (typeof crumbs !== 'undefined' && crumbs) { %><div class="crumbs"><a href="<%= u('/') %>"><%= t('Beranda') %></a><% crumbs.forEach((c) => { %> › <% if (c[1]) { %><a href="<%= u(c[1]) %>"><%= c[0] %></a><% } else { %><%= c[0] %><% } %><% }) %></div><% } %>
+  <h1><%= (typeof heading !== 'undefined' && heading) ? heading : t(title) %></h1>
+  <% if (typeof sub !== 'undefined' && sub) { %><p><%= sub %></p><% } %>
+</div></section>

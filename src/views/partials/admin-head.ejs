@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="csrf-token" content="<%= csrf() %>">
+<title><%= title %> — Admin INCO</title>
+<link rel="icon" href="<%= settings.logo || '/img/uika-logo.png' %>">
+<link rel="stylesheet" href="/css/admin.css">
+<% if (typeof withEditor !== 'undefined' && withEditor) { %><link rel="stylesheet" href="/vendor/quill/quill.snow.css"><% } %>
+</head><body class="admin">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><img src="<%= settings.logo || '/img/uika-logo.png' %>" alt="UIKA"><span>Admin INCO</span></div>
+  <% nav.forEach((g) => { if (!g.items.length) return; %>
+    <% if (g.title) { %><h4><%= g.title %></h4><% } %>
+    <% g.items.forEach((i) => { const on = (i.href === '/admin') ? (adminPath === '/' || adminPath === '') : (('/admin' + adminPath) === i.href || ('/admin' + adminPath).startsWith(i.href + '/')); %>
+      <a href="<%= i.href %>" class="<%= on ? 'on' : '' %>"><%= i.label %></a>
+    <% }) %>
+  <% }) %>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <button class="btn sec sm menu-btn" type="button" id="menu-btn" aria-controls="sidebar">☰ Menu</button>
+    <a href="/" target="_blank" rel="noopener">↗ Lihat website</a>
+    <div class="who"><span><b><%= user.name %></b> · <%= ({ superadmin: 'Superadmin', editor: 'Editor', unit: 'Operator unit' })[user.role] %></span>
+      <a href="/admin/profile">Profil</a>
+      <form method="post" action="/admin/logout?_csrf=<%= csrf() %>" style="display:inline"><button class="btn sec sm" type="submit">Keluar</button></form></div>
+  </div>
+  <main class="content">
+  <% if (flash && flash.msgs && flash.msgs.length) { %><div class="alert <%= flash.type === 'err' ? 'err' : flash.type === 'warn' ? 'warn' : 'ok' %>" role="status"><%= flash.msgs[0] %><% if (flash.msgs.length > 1) { %><ul><% flash.msgs.slice(1).forEach((m) => { %><li><%= m %></li><% }) %></ul><% } %></div><% } %>

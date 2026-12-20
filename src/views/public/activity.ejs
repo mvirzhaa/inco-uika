@@ -1,0 +1,32 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/page-head', { crumbs: [[t('Dokumen & Kerjasama')], [t('Realisasi & Kegiatan Kerjasama'), '/kerjasama/realisasi']], heading: tr(a, 'title') }) %>
+<div class="wrap" style="padding:2.4rem 0 3.5rem">
+  <div class="grid g2" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)">
+    <div>
+      <% if (a.image) { %><img src="<%= a.image %>" alt="" style="border-radius:14px;margin-bottom:1rem"><% } %>
+      <p><span class="chip"><%= label('ACTIVITY_CATEGORIES', a.category) %></span> <span class="chip gray"><%= a.type %></span> <span class="chip orange"><%= label('ACTIVITY_STATUS', a.status) %></span></p>
+      <dl class="kv">
+        <% if (a.partner_name) { %><dt><%= t('Mitra') %></dt><dd><a href="<%= u('/mitra/' + a.partner_slug) %>"><%= tr({ n: a.partner_name, n_en: a.partner_name_en }, 'n') %></a></dd><% } %>
+        <% if (a.faculty_name) { %><dt><%= t('Fakultas') %></dt><dd><%= tr({ n: a.faculty_name, n_en: a.faculty_name_en }, 'n') %></dd><% } %>
+        <dt><%= t('Waktu') %></dt><dd><%= a.start_date ? fmtDate(a.start_date) : '—' %><% if (a.end_date) { %> – <%= fmtDate(a.end_date) %><% } %></dd>
+        <% if (a.location) { %><dt><%= t('Lokasi') %></dt><dd><%= a.location %></dd><% } %>
+        <% if (a.participants) { %><dt><%= t('Peserta') %></dt><dd><%= a.participants %></dd><% } %>
+        <% if (tr(a, 'output')) { %><dt><%= t('Luaran') %></dt><dd><%= tr(a, 'output') %></dd><% } %>
+      </dl>
+      <% if (tr(a, 'description')) { %><div class="prose"><%- H.cleanRich(tr(a, 'description')) %></div><% } %>
+      <% if (gallery.length) { %><h3><%= t('Dokumentasi') %></h3><div class="gallery"><% gallery.filter((g) => g.file).forEach((g) => { %><figure><img src="<%= g.file %>" alt="<%= tr(g, 'title') %>" loading="lazy"><% if (tr(g, 'caption')) { %><figcaption><%= tr(g, 'caption') %></figcaption><% } %></figure><% }) %></div><% } %>
+    </div>
+    <div>
+      <h2><%= t('Dasar Kerjasama') %></h2>
+      <% if (!basis) { %><div class="empty"><%= t('Belum dikaitkan dengan dokumen kerjasama.') %></div><% } else { %>
+      <ul class="chain">
+        <% (basis.ancestors || []).forEach((x) => { %><li><span class="node <%= x.doc_type %>"><span class="t"><%= x.doc_type %></span><a href="<%= u('/kerjasama/dokumen/' + x.id) %>"><%= x.number || tr(x, 'title') %></a></span><ul><% }) %>
+        <li><span class="node <%= basis.self.doc_type %> self"><span class="t"><%= basis.self.doc_type %></span><a href="<%= u('/kerjasama/dokumen/' + basis.self.id) %>"><%= basis.self.number || tr(basis.self, 'title') %></a></span>
+          <ul><li><span class="node act self"><span class="t"><%= t('Kegiatan ini') %></span></span></li></ul></li>
+        <% (basis.ancestors || []).forEach(() => { %></ul></li><% }) %>
+      </ul>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/foot') %>

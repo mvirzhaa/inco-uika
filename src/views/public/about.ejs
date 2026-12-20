@@ -1,0 +1,45 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/page-head', { crumbs: [[t('Tentang Kami')], [t(title)]] }) %>
+<div class="wrap layout">
+  <aside class="side" aria-label="<%= t('Menu Tentang Kami') %>">
+    <% [['profil','Profil INCO'],['visi-misi','Visi, Misi & Sasaran Mutu'],['struktur','Struktur Organisasi'],['kebijakan','Kebijakan & Regulasi'],['laporan','Laporan Kinerja']].forEach(([k, n]) => { %>
+      <a href="<%= u('/tentang/' + k) %>" class="<%= section === k ? 'on' : '' %>"><%= t(n) %></a>
+    <% }) %>
+  </aside>
+  <article>
+    <% if (typeof page !== 'undefined' && page) { %><div class="prose"><%- tr(page, 'body') %></div>
+    <% } else if (section !== 'struktur') { %><div class="empty"><%= t('Konten belum tersedia.') %></div><% } %>
+
+    <% if (section === 'struktur') { %>
+      <% if (!divisions.length) { %><div class="empty"><%= t('Konten belum tersedia.') %></div><% } %>
+      <% divisions.forEach((d) => { %>
+        <h2><%= label('ORG_DIVISIONS', d.key) %></h2>
+        <div class="grid g3" style="margin-bottom:1.6rem">
+          <% d.members.forEach((m) => { %>
+          <div class="card"><% if (m.photo) { %><img class="img" style="aspect-ratio:1/1" src="<%= m.photo %>" alt="" loading="lazy"><% } %>
+            <div class="body"><h3><%= m.name %></h3><span class="meta"><%= tr(m, 'position') %></span>
+            <% if (m.email) { %><a href="mailto:<%= m.email %>"><%= m.email %></a><% } %></div></div>
+          <% }) %>
+        </div>
+      <% }) %>
+    <% } %>
+
+    <% if (typeof docs !== 'undefined' && docs) { %>
+      <h2 style="margin-top:1.6rem"><%= section === 'laporan' ? t('Dokumen Laporan') : t('Dokumen Terkait') %></h2>
+      <% if (!docs.length) { %><div class="empty"><%= t('Belum ada dokumen.') %></div><% } else { %>
+      <div class="table-wrap"><table class="t"><thead><tr><th><%= t('Dokumen') %></th><th><%= t('Kategori') %></th><th><%= t('Tahun') %></th><th></th></tr></thead><tbody>
+        <% docs.forEach((d) => { %><tr><td><b><%= tr(d, 'title') %></b><br><small class="meta"><%= H.truncate(tr(d, 'description'), 110) %></small></td><td><%= label('DOWNLOAD_CATEGORIES', d.category) %></td><td><%= d.year || '' %></td>
+          <td><% if (d.file) { %><a class="btn btn-sm btn-green" href="<%= u('/unduh/' + d.id) %>"><%= t('Unduh') %></a><% } %></td></tr><% }) %>
+      </tbody></table></div>
+      <% } %>
+    <% } %>
+
+    <% if (typeof achievements !== 'undefined' && achievements && achievements.length) { %>
+      <h2 style="margin-top:2rem"><%= t('Capaian') %></h2>
+      <div class="grid g4">
+        <% achievements.forEach((a) => { %><div class="card mobility-card"><span class="num"><%= a.value %></span><b><%= tr(a, 'label') %></b><span class="meta"><%= tr(a, 'note') %> <%= a.year || '' %></span></div><% }) %>
+      </div>
+    <% } %>
+  </article>
+</div>
+<%- include('../partials/foot') %>

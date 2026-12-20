@@ -1,0 +1,14 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/page-head', { crumbs: [[t('Dokumen & Kerjasama')], [t(title)]], sub: t('Unduh draf standar sebelum mengajukan kerjasama.') }) %>
+<div class="wrap" style="padding:2.4rem 0 3.5rem">
+  <h2><%= t('Template Dokumen') %></h2>
+  <% if (!tpl.length) { %><div class="empty"><%= t('Belum ada template.') %></div><% } else { %>
+  <div class="grid g3"><% tpl.forEach((d) => { %><article class="card"><div class="body"><% if (d.template_type) { %><span class="chip"><%= d.template_type %></span><% } %><h3><%= tr(d, 'title') %></h3><p class="meta"><%= tr(d, 'description') %></p>
+    <% if (d.file) { %><a class="btn btn-sm btn-green" href="<%= u('/unduh/' + d.id) %>"><%= t('Unduh') %></a><% } %></div></article><% }) %></div>
+  <% } %>
+  <h2 style="margin-top:2rem"><%= t('SOP Pengajuan Kerjasama') %></h2>
+  <% if (!sop.length) { %><div class="empty"><%= t('Belum ada SOP.') %></div><% } else { %>
+  <ul><% sop.forEach((d) => { %><li><a href="<%= u('/unduh/' + d.id) %>"><%= tr(d, 'title') %></a></li><% }) %></ul><% } %>
+  <p style="margin-top:1.5rem"><a class="btn btn-primary" href="<%= u('/kerjasama/ajukan') %>"><%= t('Ajukan Kerjasama') %></a> <a class="btn btn-outline" href="<%= u('/kerjasama/permintaan') %>"><%= t('Usulkan Kerjasama dengan Instansi Luar') %></a></p>
+</div>
+<%- include('../partials/foot') %>

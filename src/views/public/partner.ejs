@@ -1,0 +1,41 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/page-head', { crumbs: [[t('Mitra Kerjasama')], [label('PARTNER_CATEGORIES', p.category), '/mitra/' + cat.slug]], heading: tr(p, 'name') }) %>
+<div class="wrap" style="padding:2.4rem 0 3.5rem">
+  <div style="display:grid;grid-template-columns:1fr 300px;gap:2rem" class="partner-grid">
+    <div>
+      <% if (tr(p, 'description')) { %><div class="prose"><%- H.cleanRich(tr(p, 'description')) %></div><% } %>
+      <h2><%= t('Dokumen Kerjasama') %></h2>
+      <% if (!agreements.length) { %><div class="empty"><%= t('Belum ada dokumen kerjasama yang dipublikasikan.') %></div><% } else { %>
+      <div class="table-wrap"><table class="t"><thead><tr><th><%= t('Jenis') %></th><th><%= t('Nomor / Judul') %></th><th><%= t('Berlaku') %></th><th><%= t('Status') %></th></tr></thead><tbody>
+        <% agreements.forEach((a) => { %><tr><td><span class="chip"><%= a.doc_type %></span></td>
+          <td><a href="<%= u('/kerjasama/dokumen/' + a.id) %>"><%= a.number || tr(a, 'title') %></a><br><small class="meta"><%= tr(a, 'title') %></small></td>
+          <td><%= a.start_date ? fmtDate(a.start_date) : '—' %> – <%= a.end_date ? fmtDate(a.end_date) : '—' %></td>
+          <td><span class="chip <%= a.eff_status === 'aktif' ? '' : 'red' %>"><%= label('AGREEMENT_STATUS', a.eff_status) %></span></td></tr><% }) %>
+      </tbody></table></div>
+      <% } %>
+      <% if (activities.length) { %>
+      <h2 style="margin-top:2rem"><%= t('Kegiatan Bersama') %></h2>
+      <div class="grid g2">
+        <% activities.forEach((a) => { %><article class="card"><div class="body"><span class="chip"><%= label('ACTIVITY_CATEGORIES', a.category) %></span>
+          <h3><a href="<%= u('/kerjasama/realisasi/' + a.slug) %>"><%= tr(a, 'title') %></a></h3><span class="meta"><%= a.start_date ? fmtDate(a.start_date) : '' %></span></div></article><% }) %>
+      </div>
+      <% } %>
+      <% if (programs.length) { %>
+      <h2 style="margin-top:2rem"><%= t('Program Mobilitas') %></h2>
+      <ul><% programs.forEach((pr) => { %><li><a href="<%= u('/program/' + pr.slug) %>"><%= tr(pr, 'title') %></a></li><% }) %></ul>
+      <% } %>
+    </div>
+    <aside class="card"><div class="body">
+      <% if (p.logo) { %><img src="<%= p.logo %>" alt="<%= tr(p, 'name') %>" style="max-height:110px;object-fit:contain"><% } %>
+      <dl class="kv" style="grid-template-columns:1fr;margin:0">
+        <dt><%= t('Negara') %></dt><dd><%= [p.city, tr(p, 'country')].filter(Boolean).join(', ') %></dd>
+        <% if (p.province) { %><dt><%= t('Provinsi') %></dt><dd><%= p.province %></dd><% } %>
+        <% if (p.sector) { %><dt><%= t('Sektor') %></dt><dd><%= p.sector %></dd><% } %>
+        <% if (p.org_type) { %><dt><%= t('Jenis') %></dt><dd><%= p.org_type %></dd><% } %>
+        <% if (p.since_year) { %><dt><%= t('Mitra sejak') %></dt><dd><%= p.since_year %></dd><% } %>
+        <% if (H.safeUrl(p.website)) { %><dt>Website</dt><dd><a href="<%= H.safeUrl(p.website) %>" rel="noopener nofollow" target="_blank"><%= p.website.replace(/^https?:\/\//, '') %></a></dd><% } %>
+      </dl>
+    </div></aside>
+  </div>
+</div>
+<%- include('../partials/foot') %>

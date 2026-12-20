@@ -1,0 +1,92 @@
+<%
+  const path = (req.path || '/');
+  const act = (p) => (p === '/' ? path === '/' : path === p || path.startsWith(p + '/'));
+  const pageTitle = (title ? t(title) + ' — ' : '') + S('org_short', 'INCO') + ' ' + S('univ_name', 'UIKA');
+  const desc = (typeof metaDesc !== 'undefined' && metaDesc) ? metaDesc : S('meta_description', S('site_tagline'));
+  const logo = settings.logo || '/img/uika-logo.png';
+  const wa = (settings.whatsapp || '').replace(/\D/g, '');
+%>
+<!doctype html>
+<html lang="<%= lang %>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= pageTitle %></title>
+<meta name="description" content="<%= H.truncate(desc, 160) %>">
+<link rel="canonical" href="<%= siteUrl %><%= req.originalUrl.split('?')[0] %>">
+<link rel="alternate" hreflang="id" href="<%= siteUrl %><%= altUrl('id').split('?')[0] %>">
+<link rel="alternate" hreflang="en" href="<%= siteUrl %><%= altUrl('en').split('?')[0] %>">
+<meta property="og:title" content="<%= pageTitle %>"><meta property="og:type" content="website">
+<meta property="og:description" content="<%= H.truncate(desc, 200) %>">
+<% if (typeof ogImage !== 'undefined' && ogImage) { %><meta property="og:image" content="<%= siteUrl %><%= ogImage %>"><% } %>
+<link rel="icon" href="<%= logo %>">
+<link rel="stylesheet" href="/css/site.css">
+<% if (typeof withMap !== 'undefined' && withMap) { %><link rel="stylesheet" href="/vendor/leaflet/leaflet.css"><% } %>
+</head>
+<body>
+<a class="skip" href="#main"><%= t('Lewati ke konten utama') %></a>
+<div class="topbar"><div class="wrap">
+  <ul>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><%= S('address') %></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm9 8L4 7.5V8l8 5 8-5v-.5L12 13z"/></svg><a href="mailto:<%= settings.email %>"><%= settings.email %></a></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><a href="tel:<%= (settings.phone || '').replace(/[^+\d]/g, '') %>"><%= settings.phone %></a></li>
+  </ul>
+  <div class="right">
+    <a href="<%= settings.main_site_url || '#' %>" rel="noopener"><%= t('Website UIKA') %> ↗</a>
+    <div class="lang" role="group" aria-label="<%= t('Bahasa') %>">
+      <a href="<%= altUrl('id') %>" hreflang="id" lang="id" <%- lang === 'id' ? 'aria-current="true"' : '' %>>ID</a>
+      <a href="<%= altUrl('en') %>" hreflang="en" lang="en" <%- lang === 'en' ? 'aria-current="true"' : '' %>>EN</a>
+    </div>
+  </div>
+</div></div>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="<%= u('/') %>">
+    <img src="<%= logo %>" alt="<%= S('univ_name') %>">
+    <span class="inco"><b><%= S('org_short', 'INCO') %></b><small><%= S('org_name') %></small></span>
+  </a>
+  <button class="burger" aria-label="<%= t('Buka menu') %>" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+  <ul class="nav" id="nav">
+    <li class="<%= act('/') ? 'active' : '' %>"><a href="<%= u('/') %>"><%= t('Beranda') %></a></li>
+    <li class="<%= act('/tentang') ? 'active' : '' %>"><button aria-haspopup="true"><%= t('Tentang Kami') %> <svg class="caret" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <ul class="dropdown">
+        <li><a href="<%= u('/tentang/profil') %>"><%= t('Profil INCO') %></a></li>
+        <li><a href="<%= u('/tentang/visi-misi') %>"><%= t('Visi, Misi & Sasaran Mutu') %></a></li>
+        <li><a href="<%= u('/tentang/struktur') %>"><%= t('Struktur Organisasi') %></a></li>
+        <li><a href="<%= u('/tentang/kebijakan') %>"><%= t('Kebijakan & Regulasi') %></a></li>
+        <li><a href="<%= u('/tentang/laporan') %>"><%= t('Laporan Kinerja') %></a></li>
+      </ul></li>
+    <li class="<%= act('/mitra') ? 'active' : '' %>"><button aria-haspopup="true"><%= t('Mitra Kerjasama') %> <svg class="caret" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <ul class="dropdown">
+        <% Object.entries(L.PARTNER_CATEGORIES).forEach(([k, c]) => { %><li><a href="<%= u('/mitra/' + c.slug) %>"><%= label('PARTNER_CATEGORIES', k) %></a></li><% }) %>
+      </ul></li>
+    <li class="<%= act('/kerjasama') ? 'active' : '' %>"><button aria-haspopup="true"><%= t('Dokumen & Kerjasama') %> <svg class="caret" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <ul class="dropdown">
+        <li><a href="<%= u('/kerjasama/dokumen') %>"><%= t('Repositori Dokumen (MoU, MoA, PKS/IA)') %></a></li>
+        <li><a href="<%= u('/kerjasama/rantai') %>"><%= t('Rantai Dokumen & Implementasi') %></a></li>
+        <li><a href="<%= u('/kerjasama/realisasi') %>"><%= t('Realisasi & Kegiatan Kerjasama') %></a></li>
+        <li class="grp"><%= t('Pengajuan kerjasama baru') %></li>
+        <li><a href="<%= u('/kerjasama/ajukan') %>"><%= t('Pengajuan dari Mitra / Unit') %></a></li>
+        <li><a href="<%= u('/kerjasama/permintaan') %>"><%= t('Usulkan Kerjasama dengan Instansi Luar') %></a></li>
+        <li><a href="<%= u('/kerjasama/template') %>"><%= t('Template Draf Dokumen') %></a></li>
+        <li><a href="<%= u('/kerjasama/tracking') %>"><%= t('Tracking Status Pengajuan') %></a></li>
+      </ul></li>
+    <li class="<%= act('/program') ? 'active' : '' %>"><button aria-haspopup="true"><%= t('Program Mobilitas') %> <svg class="caret" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <ul class="dropdown">
+        <li><a href="<%= u('/program/outbound') %>"><%= t('Program Outbound') %></a></li>
+        <li><a href="<%= u('/program/inbound') %>"><%= t('Program Inbound') %></a></li>
+      </ul></li>
+    <li class="<%= act('/layanan') ? 'active' : '' %>"><button aria-haspopup="true"><%= t('Layanan & Panduan') %> <svg class="caret" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <ul class="dropdown">
+        <% Object.entries(L.SERVICE_SECTIONS).forEach(([k, s]) => { %><li><a href="<%= u('/layanan/' + s.slug) %>"><%= label('SERVICE_SECTIONS', k) %></a></li><% }) %>
+      </ul></li>
+    <li class="<%= (act('/berita') || act('/agenda') || act('/galeri') || act('/unduhan')) ? 'active' : '' %>"><button aria-haspopup="true"><%= t('Berita & Media') %> <svg class="caret" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <ul class="dropdown">
+        <li><a href="<%= u('/berita') %>"><%= t('Berita & Siaran Pers') %></a></li>
+        <li><a href="<%= u('/agenda') %>"><%= t('Kalender Agenda') %></a></li>
+        <li><a href="<%= u('/galeri') %>"><%= t('Galeri Multimedia') %></a></li>
+        <li><a href="<%= u('/unduhan') %>"><%= t('Pusat Unduhan') %></a></li>
+      </ul></li>
+    <li class="<%= act('/kontak') ? 'active' : '' %>"><a href="<%= u('/kontak') %>"><%= t('Kontak') %></a></li>
+  </ul>
+</div></header>
+<main id="main">

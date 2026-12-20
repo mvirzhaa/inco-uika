@@ -1,0 +1,22 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/page-head', { crumbs: [[t('Program Mobilitas')], [label('DIRECTIONS', p.direction), '/program/' + p.direction]], heading: tr(p, 'title') }) %>
+<div class="wrap" style="padding:2.4rem 0 3.5rem">
+  <div class="grid g2" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
+    <div>
+      <% if (p.image) { %><img src="<%= p.image %>" alt="" style="border-radius:14px;margin-bottom:1rem"><% } %>
+      <p><span class="chip"><%= label('PROGRAM_TYPES', p.type) %></span> <span class="chip <%= p.status === 'tutup' ? 'gray' : 'orange' %>"><%= label('PROGRAM_STATUS', p.status) %></span></p>
+      <% if (tr(p, 'summary')) { %><p class="lead"><%= tr(p, 'summary') %></p><% } %>
+      <% if (tr(p, 'body')) { %><div class="prose"><%- H.cleanRich(tr(p, 'body')) %></div><% } %>
+      <% if (tr(p, 'requirements')) { %><h2><%= t('Persyaratan') %></h2><div class="prose"><%- H.cleanRich(tr(p, 'requirements')) %></div><% } %>
+    </div>
+    <aside class="card"><div class="body"><dl class="kv" style="grid-template-columns:1fr;margin:0">
+      <% if (p.partner_name) { %><dt><%= t('Mitra') %></dt><dd><a href="<%= u('/mitra/' + p.partner_slug) %>"><%= tr({ n: p.partner_name, n_en: p.partner_name_en }, 'n') %></a></dd><% } %>
+      <% if (p.country) { %><dt><%= t('Negara') %></dt><dd><%= p.country %></dd><% } %>
+      <% if (p.deadline) { %><dt><%= t('Batas pendaftaran') %></dt><dd><%= fmtDate(p.deadline) %></dd><% } %>
+      <% if (p.quota) { %><dt><%= t('Kuota') %></dt><dd><%= p.quota %></dd><% } %>
+      <% if (basis) { %><dt><%= t('Dasar kerjasama') %></dt><dd><a href="<%= u('/kerjasama/dokumen/' + basis.id) %>"><%= basis.doc_type %> <%= basis.number || '' %></a></dd><% } %>
+    </dl>
+    <% if (H.safeUrl(p.link_url) && p.status !== 'tutup') { %><a class="btn btn-primary" href="<%= H.safeUrl(p.link_url) %>" rel="noopener" target="_blank"><%= t('Daftar / info lanjut') %></a><% } %></div></aside>
+  </div>
+</div>
+<%- include('../partials/foot') %>

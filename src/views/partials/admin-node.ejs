@@ -1,0 +1,21 @@
+<%# parameter: n (node), selfId, canAdd %>
+<li>
+  <span class="node <%= n.doc_type %> <%= (typeof selfId !== 'undefined' && selfId === n.id) ? 'self' : '' %>">
+    <span class="t"><%= n.doc_type %></span>
+    <a href="/admin/r/agreements/<%= n.id %>/edit"><%= n.number || H.truncate(n.title, 60) %></a>
+    <% if (n.number) { %><span class="meta"><%= H.truncate(n.title, 50) %></span><% } %>
+    <span class="chip <%= n.eff_status === 'aktif' ? '' : n.eff_status === 'kedaluwarsa' ? 'red' : 'gray' %>"><%= label('AGREEMENT_STATUS', n.eff_status) %></span>
+    <% if (!n.is_public) { %><span class="chip gray" title="Tidak tampil di website">tersembunyi</span><% } %>
+    <% if (n.end_date) { %><span class="meta">s.d. <%= fmtDate(n.end_date) %></span><% } %>
+    <% if (typeof canAdd === 'undefined' || canAdd) { %><span class="add">
+      <% if (n.doc_type === 'MoU') { %><a href="/admin/r/agreements/new?parent_id=<%= n.id %>&doc_type=MoA">+ MoA</a><% } %>
+      <% if (n.doc_type !== 'PKS' && n.doc_type !== 'IA') { %><a href="/admin/r/agreements/new?parent_id=<%= n.id %>&doc_type=PKS">+ PKS</a><a href="/admin/r/agreements/new?parent_id=<%= n.id %>&doc_type=IA">+ IA</a><% } %>
+      <a href="/admin/r/activities/new?agreement_id=<%= n.id %>">+ Kegiatan</a></span><% } %>
+  </span>
+  <% if ((n.children && n.children.length) || (n.activities && n.activities.length)) { %>
+  <ul>
+    <% n.children.forEach((c) => { %><%- include('admin-node', { n: c, selfId: (typeof selfId !== 'undefined' ? selfId : null), canAdd: (typeof canAdd === 'undefined' ? true : canAdd) }) %><% }) %>
+    <% (n.activities || []).forEach((a) => { %><li><span class="node act"><span class="t">Kegiatan</span><a href="/admin/r/activities/<%= a.id %>/edit"><%= a.title %></a><span class="chip gray"><%= label('ACTIVITY_CATEGORIES', a.category) %></span><span class="meta"><%= label('ACTIVITY_STATUS', a.status) %></span></span></li><% }) %>
+  </ul>
+  <% } %>
+</li>

@@ -1,0 +1,77 @@
+<%# parameter: f (definisi kolom). Memakai values, options, existing, L, H dari form %>
+<%
+  const fid = 'f_' + f.name;
+  const ro = !!(existing && existing.readOnly);
+  const auto = (values && values.i18n_auto) || {};
+  const val = (n) => (values && values[n] !== undefined && values[n] !== null ? values[n] : '');
+  const dis = (f.readonly || ro) ? 'disabled' : '';
+  const dep = f.dependsOn ? `data-depends="${f.dependsOn.field}" data-depends-attr="${f.dependsOn.attr}"` : '';
+  const col = f.col || 'full';
+%>
+<% if (f.tr) { %>
+  <div class="f <%= col %>">
+    <span class="lbl"><%= f.label %><% if (f.required) { %> <span class="req">*</span><% } %></span>
+    <div class="trf" data-tr data-name="<%= f.name %>" data-html="<%= f.type === 'richtext' ? '1' : '0' %>">
+      <div class="cols">
+        <% [['id', 'Bahasa Indonesia', f.name], ['en', 'English', f.name + '_en']].forEach(([lg, lgLabel, nm]) => { %>
+        <div class="col">
+          <div class="lbl2"><%= lgLabel %> <% if (auto[f.name] === lg) { %><span class="chip or" title="Terisi otomatis oleh mesin terjemahan; akan diperbarui bila sisi lain diubah. Ubah isinya untuk menjadikannya manual.">otomatis</span><% } %></div>
+          <% if (f.type === 'richtext') { %>
+            <div class="rt" data-target="<%= 'f_' + nm %>" data-readonly="<%= ro ? '1' : '0' %>"></div>
+            <textarea id="<%= 'f_' + nm %>" name="<%= nm %>" hidden><%= val(nm) %></textarea>
+          <% } else if (f.type === 'textarea') { %>
+            <textarea id="<%= 'f_' + nm %>" name="<%= nm %>" rows="<%= f.rows || 3 %>" <%= dis %> data-lang="<%= lg %>"><%= val(nm) %></textarea>
+          <% } else { %>
+            <input id="<%= 'f_' + nm %>" name="<%= nm %>" value="<%= val(nm) %>" <%= dis %> data-lang="<%= lg %>" maxlength="600">
+          <% } %>
+        </div>
+        <% }) %>
+      </div>
+      <% if (!ro) { %><div class="tools">
+        <button type="button" class="btn sec sm" data-translate="id>en">Terjemahkan ID → EN</button>
+        <button type="button" class="btn sec sm" data-translate="en>id">Terjemahkan EN → ID</button>
+        <span class="meta" data-status></span></div><% } %>
+    </div>
+    <% if (f.help) { %><small class="help"><%= f.help %></small><% } %>
+  </div>
+<% } else if (f.type === 'checkbox') { %>
+  <div class="f <%= col %> chk"><label><input type="checkbox" name="<%= f.name %>" id="<%= fid %>" <%= (values[f.name] === true || values[f.name] === 'on') ? 'checked' : '' %> <%= dis %>> <%= f.label %></label><% if (f.help) { %><small class="help"><%= f.help %></small><% } %></div>
+<% } else { %>
+  <div class="f <%= col %>">
+    <label for="<%= fid %>"><%= f.label %><% if (f.required) { %> <span class="req">*</span><% } %></label>
+    <% if (f.type === 'textarea') { %>
+      <textarea id="<%= fid %>" name="<%= f.name %>" rows="<%= f.rows || 3 %>" <%= dis %>><%= val(f.name) %></textarea>
+    <% } else if (f.type === 'select') { %>
+      <select id="<%= fid %>" name="<%= f.name %>" <%= dis %> <%- f.dependsOnCategory ? 'data-by-category="category"' : '' %>>
+        <% if (!f.required) { %><option value="">—</option><% } %>
+        <% f.options.forEach((o) => { %><option value="<%= o[0] %>" <%- o[2] ? `data-cat="${o[2]}"` : '' %> <%= String(val(f.name)) === String(o[0]) ? 'selected' : '' %>><%= o[1] %></option><% }) %>
+      </select>
+    <% } else if (f.type === 'rel' || f.type === 'parent' || f.type === 'agreementPicker') { %>
+      <select id="<%= fid %>" name="<%= f.name %>" <%= dis %> <%- dep %>
+        <% if (f.type === 'parent') { %>data-parent-types='<%= JSON.stringify(L.PARENT_TYPES) %>' data-type-field="doc_type" data-partner-field="partner_id"<% } %>
+        <% if (f.type === 'agreementPicker') { %>data-searchable="1" data-fill="partner_id,faculty_id,study_program_id"<% } %>>
+        <option value=""><%= f.type === 'parent' ? '— Tanpa induk (MoU, atau belum terhubung) —' : f.type === 'agreementPicker' ? '— Belum ada dasar dokumen —' : (f.blank || '—') %></option>
+        <% (options[f.name] || []).forEach((o) => { const d = o.data || {}; %>
+          <option value="<%= o.value %>" <% Object.keys(d).forEach((k) => { if (d[k] !== null && d[k] !== undefined) { %>data-<%= k %>="<%= d[k] %>" <% } }) %> <%= String(val(f.name)) === String(o.value) ? 'selected' : '' %>><%= o.label %></option>
+        <% }) %>
+      </select>
+    <% } else if (f.type === 'image' || f.type === 'file') { %>
+      <% if (val(f.name)) { %><div class="curfile"><% if (f.type === 'image') { %><img src="<%= val(f.name) %>" alt=""><% } %><a href="<%= val(f.name) %>" target="_blank" rel="noopener"><%= String(val(f.name)).split('/').pop() %></a>
+        <% if (!f.required && !ro) { %><label style="font-weight:400"><input type="checkbox" name="remove_<%= f.name %>"> hapus</label><% } %></div><% } %>
+      <% if (!ro) { %><input type="file" id="<%= fid %>" name="<%= f.name %>" <%- f.type === 'image' ? 'accept="image/jpeg,image/png,image/webp,image/gif"' : '' %>><% } %>
+    <% } else if (f.type === 'password') { %>
+      <input type="password" id="<%= fid %>" name="<%= f.name %>" autocomplete="new-password" minlength="10" <%= dis %>>
+    <% } else if (f.type === 'date') { %>
+      <input type="date" id="<%= fid %>" name="<%= f.name %>" value="<%= H.inputDate(values[f.name]) %>" <%= dis %>>
+    <% } else if (f.type === 'datetime') { %>
+      <input type="datetime-local" id="<%= fid %>" name="<%= f.name %>" value="<%= H.inputDateTime(values[f.name]) %>" <%= dis %>>
+    <% } else if (f.type === 'number') { %>
+      <input type="number" step="any" id="<%= fid %>" name="<%= f.name %>" value="<%= val(f.name) %>" <%= f.min !== undefined ? 'min=' + f.min : '' %> <%= f.max !== undefined ? 'max=' + f.max : '' %> <%= dis %>>
+    <% } else if (f.type === 'slug') { %>
+      <input id="<%= fid %>" name="<%= f.name %>" value="<%= val(f.name) %>" placeholder="otomatis dari <%= f.from %>" pattern="[a-z0-9\-]*" <%= dis %>>
+    <% } else { %>
+      <input type="<%= ['url', 'email'].includes(f.type) ? f.type : 'text' %>" id="<%= fid %>" name="<%= f.name %>" value="<%= val(f.name) %>" <%= dis %>>
+    <% } %>
+    <% if (f.help) { %><small class="help"><%= f.help %></small><% } %>
+  </div>
+<% } %>

@@ -1,0 +1,10 @@
+<%- include('../partials/admin-head', { title }) %>
+<div class="head"><h1>Profil Saya</h1></div>
+<% if (errors.length) { %><div class="alert err" role="alert"><ul><% errors.forEach((e) => { %><li><%= e %></li><% }) %></ul></div><% } %>
+<div class="card" style="max-width:520px"><p><b><%= user.name %></b><br><span class="meta"><%= user.email %></span></p>
+<form method="post" action="/admin/profile?_csrf=<%= csrf() %>" class="form" style="grid-template-columns:1fr"><h2 class="sec">Ganti kata sandi</h2>
+  <div class="f"><label for="current">Kata sandi saat ini</label><input id="current" type="password" name="current" autocomplete="current-password" required></div>
+  <div class="f"><label for="password">Kata sandi baru (min. 10 karakter)</label><input id="password" type="password" name="password" autocomplete="new-password" minlength="10" required></div>
+  <div class="f"><label for="confirm">Ulangi kata sandi baru</label><input id="confirm" type="password" name="confirm" autocomplete="new-password" required></div>
+  <div class="f"><button class="btn" type="submit">Simpan</button></div></form></div>
+<%- include('../partials/admin-foot') %>

@@ -1,0 +1,10 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/page-head', { crumbs: [[t('Berita & Media')], [t(title)]] }) %>
+<div class="wrap" style="padding:2.4rem 0 3.5rem">
+  <% if (!rows.length) { %><div class="empty"><%= t('Belum ada berkas.') %></div><% } else { %>
+  <% const cats = [...new Set(rows.map((r) => r.category))]; cats.forEach((c) => { %>
+    <h2><%= label('DOWNLOAD_CATEGORIES', c) %></h2>
+    <div class="table-wrap" style="margin-bottom:1.6rem"><table class="t"><tbody><% rows.filter((r) => r.category === c).forEach((d) => { %><tr><td><b><%= tr(d, 'title') %></b><br><small class="meta"><%= H.truncate(tr(d, 'description'), 120) %></small></td><td><%= d.year || '' %></td><td><% if (d.file) { %><a class="btn btn-sm btn-green" href="<%= u('/unduh/' + d.id) %>"><%= t('Unduh') %></a><% } %></td></tr><% }) %></tbody></table></div>
+  <% }) %><% } %>
+</div>
+<%- include('../partials/foot') %>

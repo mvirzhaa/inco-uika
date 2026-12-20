@@ -1,0 +1,110 @@
+// Terjemahan Inggris untuk semua label enumerasi di src/lib/labels.js
+// Struktur sama dengan labels.js; hanya string label yang diterjemahkan.
+module.exports = {
+  PARTNER_CATEGORIES: {
+    pt_internasional: 'International Universities',
+    pt_nasional: 'National Universities',
+    industri_internasional: 'Multinational / Overseas Industry',
+    industri_nasional: 'National Industry (State-owned / Private / Startup)',
+    pemerintah_lembaga: 'Government, Research Institutions & NGOs',
+    konsorsium: 'Global Networks & Consortia',
+  },
+  PARTNER_GROUPS: {
+    'Mitra Perguruan Tinggi': 'Academic Partners',
+    'Mitra Industri & Korporasi': 'Industry Partners',
+    'Pemerintah & Organisasi': 'Government & Organizations',
+    Jaringan: 'Networks',
+  },
+  DOC_TYPES: {
+    MoU: { long: 'Memorandum of Understanding', desc: 'Legal umbrella for university-level collaboration' },
+    MoA: { long: 'Memorandum of Agreement', desc: 'Technical agreement at faculty / study program / unit level' },
+    PKS: { long: 'Cooperation Agreement (PKS)', desc: 'Technical implementation of activities bound to a budget and timeline' },
+    IA: { long: 'Implementation Arrangement', desc: 'Technical implementation of activities bound to a budget and timeline' },
+  },
+  AGREEMENT_LEVELS: { universitas: 'University', fakultas: 'Faculty', prodi: 'Study Program', unit: 'Unit / Institute' },
+  AGREEMENT_STATUS: { draft: 'Draft', proses: 'In process', aktif: 'Active', kedaluwarsa: 'Expired', dibatalkan: 'Cancelled' },
+  ACTIVITY_CATEGORIES: { pendidikan: 'Education', penelitian: 'Research', pkm: 'Community Service' },
+  ACTIVITY_TYPES: {
+    'Joint Degree': 'Joint Degree', 'Double Degree': 'Double Degree', 'Visiting Professor': 'Visiting Professor',
+    'Kuliah Tamu': 'Guest Lecture', 'Pendidikan Lainnya': 'Other Education Activities',
+    'Joint Research': 'Joint Research', 'Publikasi Bersama': 'Joint Publication', 'Co-authoring': 'Co-authoring',
+    'Hibah Internasional': 'International Grant', 'Penelitian Lainnya': 'Other Research Activities',
+    'KKN Internasional': 'International Community Service Program', 'Pelatihan Bersama': 'Joint Training',
+    'PkM Lainnya': 'Other Community Service',
+  },
+  ACTIVITY_STATUS: { rencana: 'Planned', berjalan: 'Ongoing', selesai: 'Completed' },
+  PROGRAM_TYPES: {
+    student_exchange: 'Student Exchange',
+    magang_internasional: 'International Internship',
+    program_jangka_pendek: 'Short-Term Programs (Summer/Winter Course, Study Abroad)',
+    double_degree: 'Double Degree / Joint Degree',
+    mobilitas_dosen: 'Lecturer & Staff Mobility',
+    full_degree: 'Full-Degree Admission',
+    exchange_visiting: 'Exchange & Visiting Students',
+    short_program: 'Short Programs (Indonesian Language / Culture)',
+    research_fellowship: 'International Research Fellowship',
+  },
+  PROGRAM_STATUS: { segera: 'Opening soon', buka: 'Open', tutup: 'Closed' },
+  DIRECTIONS: { outbound: 'Outbound', inbound: 'Inbound' },
+  PARTICIPANT_TYPES: { mahasiswa: 'Students', dosen: 'Lecturers', staf: 'Staff' },
+  SERVICE_SECTIONS: {
+    visa: 'Visa & Immigration Guide',
+    hidup: 'Living Guide (Campus / City)',
+    buddy: 'Buddy / Student Ambassador Program',
+    beasiswa_eksternal: 'Government & Foreign Scholarships',
+    hibah_internal: 'Internal Campus Grants',
+    bahasa: 'Language & Culture Preparation',
+  },
+  SERVICE_GROUPS: {
+    'Layanan Mahasiswa & Tamu Asing': 'International Office Desk',
+    'Beasiswa & Pendanaan': 'Scholarships & Funding',
+    Persiapan: 'Preparation',
+  },
+  DOWNLOAD_CATEGORIES: {
+    regulasi: 'Policies & Regulations', sop: 'Collaboration Proposal SOP', landasan_hukum: 'Legal Basis',
+    laporan: 'Performance Reports / Annual Reports', template: 'Agreement Templates',
+    brosur: 'Program Brochures', factsheet: 'University Factsheet', logo: 'INCO Logo', panduan: 'Guides',
+  },
+  SUBMISSION_STATUS: {
+    diterima: 'Received', review_administrasi: 'Administrative review', kajian_kelayakan: 'Feasibility study',
+    penjajakan: 'Outreach to prospective partner', review_hukum: 'Legal draft review',
+    revisi: 'Revision required', penandatanganan: 'Signing in progress', selesai: 'Completed', ditolak: 'Declined',
+  },
+  SUBMISSION_KINDS: { proposal: 'Proposal from a partner', initiative: 'Request to collaborate with an external institution' },
+  REQUESTER_ROLES: {
+    dosen: 'Lecturer', tendik: 'Administrative staff', pimpinan: 'Head of faculty / study program / unit',
+    mahasiswa: 'Student', alumni: 'Alumnus / alumna', umum: 'General public',
+  },
+  COLLAB_SCOPES: {
+    pendidikan: 'Education (double degree, guest lectures, curriculum)', penelitian: 'Joint research & publications',
+    pkm: 'Community service', mobilitas: 'Student & staff exchange / mobility', magang: 'Internships & graduate placement', lainnya: 'Other',
+  },
+  COLLAB_DURATIONS: {
+    '1 tahun': '1 year', '2 tahun': '2 years', '3 tahun': '3 years', '5 tahun': '5 years', 'Belum ditentukan': 'Not yet determined',
+  },
+  ORG_DIVISIONS: {
+    pimpinan: 'Leadership', internasional: 'International Collaboration Division',
+    nasional: 'National Collaboration Division', mobilitas: 'Mobility & International Student Services Division',
+  },
+  EVENT_TYPES: { info_session: 'Info Session', scholarship_fair: 'Scholarship Fair', international_day: 'International Day', lainnya: 'Other' },
+  NEWS_KINDS: { berita: 'News', pengumuman: 'Announcement', siaran_pers: 'Press Release', kisah_sukses: 'Success Story' },
+  CONTINENTS: {
+    Asia: 'Asia', Eropa: 'Europe', 'Amerika Utara': 'North America', 'Amerika Selatan': 'South America',
+    Afrika: 'Africa', Oseania: 'Oceania',
+  },
+  ISLANDS: {
+    Sumatera: 'Sumatra', Jawa: 'Java', Kalimantan: 'Kalimantan', Sulawesi: 'Sulawesi',
+    'Bali & Nusa Tenggara': 'Bali & Nusa Tenggara', Maluku: 'Maluku', Papua: 'Papua',
+  },
+  INDUSTRY_SECTORS: {
+    'Teknologi Informasi': 'Information Technology', Manufaktur: 'Manufacturing', Kesehatan: 'Healthcare',
+    Keuangan: 'Finance', Pendidikan: 'Education', 'Energi & Lingkungan': 'Energy & Environment',
+    'Pertanian & Kehutanan': 'Agriculture & Forestry', Media: 'Media', 'Jasa & Lainnya': 'Services & Others',
+  },
+  ORG_TYPES: {
+    PTN: 'State University', PTS: 'Private University', BUMN: 'State-owned Enterprise', Swasta: 'Private Company',
+    Startup: 'Startup', Multinasional: 'Multinational', Kementerian: 'Ministry', Pemda: 'Local Government',
+    'Kedutaan Besar': 'Embassy', 'Lembaga Riset (BRIN)': 'Research Institution (BRIN)',
+    'Yayasan / NGO': 'Foundation / NGO', 'Asosiasi / Jaringan': 'Association / Network',
+  },
+};

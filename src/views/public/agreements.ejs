@@ -1,0 +1,35 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/page-head', { crumbs: [[t('Dokumen & Kerjasama')], [t(title)]], sub: t('MoU, MoA, dan PKS/IA yang dipublikasikan oleh INCO UIKA.') }) %>
+<div class="wrap" style="padding:2.2rem 0 3.5rem">
+  <div class="tabs" role="tablist">
+    <a href="<%= qs({ jenis: '' }) %>" class="<%= !f.jenis ? 'on' : '' %>"><%= t('Semua') %></a>
+    <% Object.keys(L.DOC_TYPES).forEach((k) => { %><a href="<%= qs({ jenis: k }) %>" class="<%= f.jenis === k ? 'on' : '' %>" title="<%= docDesc(k) %>"><%= k %> (<%= counts[k] || 0 %>)</a><% }) %>
+    <a href="<%= u('/kerjasama/rantai') %>"><%= t('Lihat rantai dokumen') %> →</a>
+  </div>
+  <form class="filters" method="get">
+    <% if (f.jenis) { %><input type="hidden" name="jenis" value="<%= f.jenis %>"><% } %>
+    <label><%= t('Cari') %><input type="search" name="q" value="<%= f.q %>" placeholder="<%= t('Nomor, judul, atau mitra') %>"></label>
+    <label><%= t('Tahun') %><select name="tahun"><option value=""><%= t('Semua') %></option><% years.forEach((y) => { %><option <%= String(f.tahun) === String(y.year) ? 'selected' : '' %>><%= y.year %></option><% }) %></select></label>
+    <label><%= t('Negara') %><select name="negara"><option value=""><%= t('Semua') %></option><% countries.forEach((c) => { %><option value="<%= c.c %>" <%= f.negara === c.c ? 'selected' : '' %>><%= isEn ? (c.e || c.c) : c.c %></option><% }) %></select></label>
+    <label><%= t('Fakultas') %><select name="fakultas" id="f-fak"><option value=""><%= t('Semua') %></option><% faculties.forEach((x) => { %><option value="<%= x.id %>" <%= String(f.fakultas) === String(x.id) ? 'selected' : '' %>><%= tr(x, 'name') %></option><% }) %></select></label>
+    <label><%= t('Program Studi') %><select name="prodi" data-prodi-for="f-fak"><option value=""><%= t('Semua') %></option><% prodi.forEach((x) => { %><option value="<%= x.id %>" data-faculty="<%= x.faculty_id %>" <%= String(f.prodi) === String(x.id) ? 'selected' : '' %>><%= tr(x, 'name') %></option><% }) %></select></label>
+    <label><%= t('Status') %><select name="status"><option value=""><%= t('Semua') %></option><option value="aktif" <%= f.status === 'aktif' ? 'selected' : '' %>><%= label('AGREEMENT_STATUS', 'aktif') %></option><option value="kedaluwarsa" <%= f.status === 'kedaluwarsa' ? 'selected' : '' %>><%= label('AGREEMENT_STATUS', 'kedaluwarsa') %></option></select></label>
+    <button class="btn btn-green btn-sm" type="submit"><%= t('Terapkan') %></button>
+    <a class="btn btn-outline btn-sm" href="<%= u('/kerjasama/dokumen') %>"><%= t('Reset') %></a>
+  </form>
+  <p class="meta"><%= t('{n} dokumen ditemukan', { n: pg.total }) %></p>
+  <% if (!rows.length) { %><div class="empty"><%= t('Tidak ada dokumen yang sesuai.') %></div><% } else { %>
+  <div class="table-wrap"><table class="t"><thead><tr><th><%= t('Jenis') %></th><th><%= t('Nomor & Judul') %></th><th><%= t('Mitra') %></th><th><%= t('Unit') %></th><th><%= t('Masa berlaku') %></th><th><%= t('Status') %></th></tr></thead><tbody>
+    <% rows.forEach((a) => { %><tr>
+      <td><span class="chip"><%= a.doc_type %></span></td>
+      <td><a href="<%= u('/kerjasama/dokumen/' + a.id) %>"><b><%= a.number || '—' %></b></a><br><%= tr(a, 'title') %></td>
+      <td><a href="<%= u('/mitra/' + a.partner_slug) %>"><%= tr({ n: a.partner_name, n_en: a.partner_name_en }, 'n') %></a><br><small class="meta"><%= isEn ? (a.partner_country_en || a.partner_country) : a.partner_country %></small></td>
+      <td><%= a.prodi_name ? tr({ n: a.prodi_name, n_en: a.prodi_name_en }, 'n') : a.faculty_name ? tr({ n: a.faculty_name, n_en: a.faculty_name_en }, 'n') : (a.unit_name || t('Universitas')) %></td>
+      <td><%= a.start_date ? fmtDate(a.start_date) : '—' %><br>→ <%= a.end_date ? fmtDate(a.end_date) : '—' %></td>
+      <td><span class="chip <%= a.eff_status === 'aktif' ? '' : 'red' %>"><%= label('AGREEMENT_STATUS', a.eff_status) %></span></td>
+    </tr><% }) %>
+  </tbody></table></div>
+  <%- include('../partials/pager', { pg, qs }) %>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>
