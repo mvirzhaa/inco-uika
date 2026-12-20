@@ -1,11 +1,11 @@
 <%- include('../partials/admin-head', { title }) %>
 <div class="head"><h1><%= R.title %></h1>
-  <% if (!R.noCreate) { %><a class="btn" href="/admin/r/<%= R.key %>/new">+ Tambah <%= R.singular %></a><% } %></div>
+  <% if (!R.noCreate) { %><a class="btn" href="<%= basePath %>/admin/r/<%= R.key %>/new">+ Tambah <%= R.singular %></a><% } %></div>
 <form class="filters" method="get">
   <% if (R.search) { %><label>Cari<input type="search" name="q" value="<%= q %>" placeholder="Kata kunci"></label><% } %>
   <% (R.filters || []).forEach((f) => { %><label><%= f.label %><select name="<%= f.name %>"><option value="">Semua</option><% f.options.forEach((o) => { %><option value="<%= o[0] %>" <%= String(active[f.name]) === String(o[0]) ? 'selected' : '' %>><%= o[1] %></option><% }) %></select></label><% }) %>
   <% if (R.key === 'agreements' || R.key === 'activities') { %><label class="chk" style="display:flex;gap:.4rem;align-items:center;font-size:.85rem"><input type="checkbox" name="orphan" value="1" <%= orphan ? 'checked' : '' %>> <%= R.key === 'agreements' ? 'Belum terhubung ke induk' : 'Tanpa dasar dokumen' %></label><% } %>
-  <button class="btn sec sm" type="submit">Terapkan</button><a class="btn link" href="/admin/r/<%= R.key %>">Reset</a>
+  <button class="btn sec sm" type="submit">Terapkan</button><a class="btn link" href="<%= basePath %>/admin/r/<%= R.key %>">Reset</a>
 </form>
 <p class="meta"><%= total %> data</p>
 <% if (!rows.length) { %><div class="card meta">Belum ada data.</div><% } else { %>
@@ -13,7 +13,7 @@
 <% rows.forEach((r) => { %><tr>
   <% R.list.forEach((c) => { const v = r[c.name]; %><td>
     <% if (c.type === 'doctype') { %><span class="chip"><%= v %></span>
-    <% } else if (c.type === 'agreement') { %><a href="/admin/r/<%= R.key %>/<%= r.id %>/edit"><b><%= r.number || 'tanpa nomor' %></b></a><br><%= H.truncate(r.title, 80) %>
+    <% } else if (c.type === 'agreement') { %><a href="<%= basePath %>/admin/r/<%= R.key %>/<%= r.id %>/edit"><b><%= r.number || 'tanpa nomor' %></b></a><br><%= H.truncate(r.title, 80) %>
       <% if (r.doc_type !== 'MoU' && !r.parent_id) { %><br><span class="chip or" title="Belum berinduk pada dokumen di atasnya">belum terhubung</span><% } %><% if (!r.is_public) { %> <span class="chip gray">tersembunyi</span><% } %>
     <% } else if (c.type === 'unit') { %><%= r.prodi_name || r.faculty_name || r.unit_name || 'Universitas' %>
     <% } else if (c.type === 'period') { %><%= r.start_date ? fmtDate(r.start_date) : '—' %> – <%= r.end_date ? fmtDate(r.end_date) : '—' %>
@@ -23,13 +23,13 @@
     <% } else if (c.type === 'bool') { %><%= v ? '✓' : '—' %>
     <% } else if (c.type === 'date') { %><%= v ? fmtDate(v) : '' %>
     <% } else if (c.type === 'datetime') { %><%= v ? fmtDateTime(v) : '' %>
-    <% } else if (c.type === 'image') { %><% if (v) { %><img class="th" src="<%= v %>" alt=""><% } %>
+    <% } else if (c.type === 'image') { %><% if (v) { %><img class="th" src="<%= u(v) %>" alt=""><% } %>
     <% } else if (c.type === 'basis') { %><% if (v) { %><span class="chip"><%= v %></span> <%= r.agr_number || H.truncate(r.agr_title, 40) %><% } else { %><span class="chip or">belum ada</span><% } %>
-    <% } else if (c.type === 'activity') { %><a href="/admin/r/<%= R.key %>/<%= r.id %>/edit"><%= v %></a><% if (!r.is_public) { %> <span class="chip gray">tersembunyi</span><% } %>
+    <% } else if (c.type === 'activity') { %><a href="<%= basePath %>/admin/r/<%= R.key %>/<%= r.id %>/edit"><%= v %></a><% if (!r.is_public) { %> <span class="chip gray">tersembunyi</span><% } %>
     <% } else { %><%= v === null || v === undefined ? '' : v %><% } %>
   </td><% }) %>
-  <td class="act"><a class="btn sec sm" href="/admin/r/<%= R.key %>/<%= r.id %>/edit">Ubah</a>
-    <% if (!R.noDelete) { %><form method="post" action="/admin/r/<%= R.key %>/<%= r.id %>/delete?_csrf=<%= csrf() %>" style="display:inline"><button class="btn danger sm" type="submit" data-confirm="Hapus data ini? Tindakan tidak dapat dibatalkan.">Hapus</button></form><% } %></td>
+  <td class="act"><a class="btn sec sm" href="<%= basePath %>/admin/r/<%= R.key %>/<%= r.id %>/edit">Ubah</a>
+    <% if (!R.noDelete) { %><form method="post" action="<%= basePath %>/admin/r/<%= R.key %>/<%= r.id %>/delete?_csrf=<%= csrf() %>" style="display:inline"><button class="btn danger sm" type="submit" data-confirm="Hapus data ini? Tindakan tidak dapat dibatalkan.">Hapus</button></form><% } %></td>
 </tr><% }) %>
 </tbody></table></div>
 <% if (pages > 1) { %><nav class="pager"><% for (let i = 1; i <= pages; i++) { if (i === page) { %><span class="cur"><%= i %></span><% } else if (i === 1 || i === pages || Math.abs(i - page) <= 2) { %><a href="?<%= qs({ page: i }) %>"><%= i %></a><% } else if (Math.abs(i - page) === 3) { %><span>…</span><% } } %></nav><% } %>

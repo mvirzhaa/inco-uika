@@ -16,7 +16,7 @@
         <h2><%= label('ORG_DIVISIONS', d.key) %></h2>
         <div class="grid g3" style="margin-bottom:1.6rem">
           <% d.members.forEach((m) => { %>
-          <div class="card"><% if (m.photo) { %><img class="img" style="aspect-ratio:1/1" src="<%= m.photo %>" alt="" loading="lazy"><% } %>
+          <div class="card"><% if (m.photo) { %><img class="img" style="aspect-ratio:1/1" src="<%= u(m.photo) %>" alt="" loading="lazy"><% } %>
             <div class="body"><h3><%= m.name %></h3><span class="meta"><%= tr(m, 'position') %></span>
             <% if (m.email) { %><a href="mailto:<%= m.email %>"><%= m.email %></a><% } %></div></div>
           <% }) %>

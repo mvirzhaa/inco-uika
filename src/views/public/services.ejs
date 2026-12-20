@@ -6,7 +6,7 @@
   </aside>
   <section>
     <% if (!rows.length) { %><div class="empty"><%= t('Belum ada konten pada bagian ini.') %></div><% } else { %>
-    <div class="grid g2"><% rows.forEach((s) => { %><article class="card"><% if (s.image) { %><img class="img" src="<%= s.image %>" alt="" loading="lazy"><% } %><div class="body">
+    <div class="grid g2"><% rows.forEach((s) => { %><article class="card"><% if (s.image) { %><img class="img" src="<%= u(s.image) %>" alt="" loading="lazy"><% } %><div class="body">
       <h3><a href="<%= u('/layanan/' + slug + '/' + s.slug) %>"><%= tr(s, 'title') %></a></h3>
       <% if (s.provider) { %><span class="meta"><%= s.provider %></span><% } %>
       <p><%= H.truncate(tr(s, 'summary'), 150) %></p>

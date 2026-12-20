@@ -2,7 +2,7 @@
 <%- include('../partials/page-head', { crumbs: [[t('Berita & Media')], [t('Berita & Siaran Pers'), '/berita']], heading: tr(n, 'title') }) %>
 <div class="wrap" style="padding:2.4rem 0 3.5rem;max-width:860px">
   <p class="meta"><span class="chip"><%= label('NEWS_KINDS', n.kind) %></span> <%= fmtDate(n.published_at) %></p>
-  <% if (n.image) { %><img src="<%= n.image %>" alt="" style="border-radius:14px;margin-bottom:1rem"><% } %>
+  <% if (n.image) { %><img src="<%= u(n.image) %>" alt="" style="border-radius:14px;margin-bottom:1rem"><% } %>
   <div class="prose"><%- H.cleanRich(tr(n, 'body')) %></div>
   <% if (agr) { %><p class="hint"><%= t('Dokumen terkait:') %> <a href="<%= u('/kerjasama/dokumen/' + agr.id) %>"><%= agr.doc_type %> <%= agr.number || tr(agr, 'title') %></a></p><% } %>
   <% if (more.length) { %><h3 style="margin-top:2rem"><%= t('Berita lainnya') %></h3><ul><% more.forEach((m) => { %><li><a href="<%= u('/berita/' + m.slug) %>"><%= tr(m, 'title') %></a> <small class="meta">· <%= fmtDate(m.published_at) %></small></li><% }) %></ul><% } %>

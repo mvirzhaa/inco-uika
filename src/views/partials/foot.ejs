@@ -25,10 +25,10 @@
       <p><%= S('address') %><br><a href="mailto:<%= settings.email %>"><%= settings.email %></a><br><%= settings.phone %></p>
       <p><%= S('office_hours') %></p></div>
   </div>
-  <div class="copy"><span>© <%= new Date().getFullYear() %> <%= S('univ_name') %>. <%= t('Hak cipta dilindungi.') %></span><span><a href="/api/docs">API</a> · <a href="/admin">Admin</a></span></div>
+  <div class="copy"><span>© <%= new Date().getFullYear() %> <%= S('univ_name') %>. <%= t('Hak cipta dilindungi.') %></span><span><a href="<%= u('/api/docs') %>">API</a> · <a href="<%= u('/admin') %>">Admin</a></span></div>
 </div></footer>
 <% if (wa2) { %><a class="fab" href="https://wa.me/<%= wa2 %>" rel="noopener" target="_blank" aria-label="WhatsApp">WhatsApp</a><% } %>
-<% if (typeof withMap !== 'undefined' && withMap) { %><script src="/vendor/leaflet/leaflet.js"></script><% } %>
-<script src="/js/site.js" defer></script>
-<% if (typeof pageScript !== 'undefined' && pageScript) { %><script src="<%= pageScript %>" defer></script><% } %>
+<% if (typeof withMap !== 'undefined' && withMap) { %><script src="<%= u('/vendor/leaflet/leaflet.js') %>"></script><% } %>
+<script src="<%= u('/js/site.js') %>" defer></script>
+<% if (typeof pageScript !== 'undefined' && pageScript) { %><script src="<%= u(pageScript) %>" defer></script><% } %>
 </body></html>

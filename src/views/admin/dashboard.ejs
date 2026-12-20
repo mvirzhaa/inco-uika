@@ -8,30 +8,30 @@
   <div class="stat"><b><%= acts %></b><span>Kegiatan realisasi</span></div>
   <div class="stat"><b><%= counts.kedaluwarsa %></b><span>Kedaluwarsa</span></div>
   <% if (user.role !== 'unit') { %>
-  <div class="stat"><b><a href="/admin/submissions"><%= extra.submissions %></a></b><span>Pengajuan berjalan</span></div>
-  <div class="stat"><b><a href="/admin/messages"><%= extra.messages %></a></b><span>Pesan belum dibaca</span></div>
+  <div class="stat"><b><a href="<%= basePath %>/admin/submissions"><%= extra.submissions %></a></b><span>Pengajuan berjalan</span></div>
+  <div class="stat"><b><a href="<%= basePath %>/admin/messages"><%= extra.messages %></a></b><span>Pesan belum dibaca</span></div>
   <% } %>
 </div>
 <div class="grid2">
   <div class="card"><h3>Keterhubungan rantai dokumen</h3>
     <p class="meta">MoU → MoA → PKS/IA → kegiatan. Angka di bawah menunjukkan data yang rantainya belum lengkap.</p>
     <table class="t"><tbody>
-      <tr><td><%= integrity.orphan_docs %></td><td>MoA/PKS/IA belum terhubung ke dokumen induk</td><td class="act"><% if (integrity.orphan_docs) { %><a href="/admin/r/agreements?orphan=1">Lihat</a><% } else { %><span class="chip">OK</span><% } %></td></tr>
-      <tr><td><%= integrity.impl_without_act %></td><td>PKS/IA aktif tanpa kegiatan realisasi</td><td class="act"><% if (integrity.impl_without_act) { %><a href="/admin/tree">Lihat pohon</a><% } else { %><span class="chip">OK</span><% } %></td></tr>
-      <tr><td><%= integrity.act_without_basis %></td><td>Kegiatan tanpa dasar dokumen kerjasama</td><td class="act"><% if (integrity.act_without_basis) { %><a href="/admin/r/activities?orphan=1">Lihat</a><% } else { %><span class="chip">OK</span><% } %></td></tr>
-      <tr><td><%= integrity.running_on_expired %></td><td>Kegiatan berjalan padahal dokumen dasarnya kedaluwarsa/dibatalkan</td><td class="act"><% if (integrity.running_on_expired) { %><a href="/admin/r/activities?status=berjalan">Periksa</a><% } else { %><span class="chip">OK</span><% } %></td></tr>
+      <tr><td><%= integrity.orphan_docs %></td><td>MoA/PKS/IA belum terhubung ke dokumen induk</td><td class="act"><% if (integrity.orphan_docs) { %><a href="<%= basePath %>/admin/r/agreements?orphan=1">Lihat</a><% } else { %><span class="chip">OK</span><% } %></td></tr>
+      <tr><td><%= integrity.impl_without_act %></td><td>PKS/IA aktif tanpa kegiatan realisasi</td><td class="act"><% if (integrity.impl_without_act) { %><a href="<%= basePath %>/admin/tree">Lihat pohon</a><% } else { %><span class="chip">OK</span><% } %></td></tr>
+      <tr><td><%= integrity.act_without_basis %></td><td>Kegiatan tanpa dasar dokumen kerjasama</td><td class="act"><% if (integrity.act_without_basis) { %><a href="<%= basePath %>/admin/r/activities?orphan=1">Lihat</a><% } else { %><span class="chip">OK</span><% } %></td></tr>
+      <tr><td><%= integrity.running_on_expired %></td><td>Kegiatan berjalan padahal dokumen dasarnya kedaluwarsa/dibatalkan</td><td class="act"><% if (integrity.running_on_expired) { %><a href="<%= basePath %>/admin/r/activities?status=berjalan">Periksa</a><% } else { %><span class="chip">OK</span><% } %></td></tr>
     </tbody></table>
-    <p style="margin-bottom:0"><a class="btn sec sm" href="/admin/tree">Buka pohon rantai dokumen</a></p>
+    <p style="margin-bottom:0"><a class="btn sec sm" href="<%= basePath %>/admin/tree">Buka pohon rantai dokumen</a></p>
   </div>
   <div class="card"><h3>Segera berakhir (90 hari)</h3>
     <% if (!expiring.length) { %><p class="meta">Tidak ada dokumen yang akan berakhir.</p><% } else { %>
-    <table class="t"><tbody><% expiring.forEach((a) => { %><tr><td><span class="chip"><%= a.doc_type %></span></td><td><a href="/admin/r/agreements/<%= a.id %>/edit"><%= a.number || H.truncate(a.title, 50) %></a><br><span class="meta"><%= a.partner_name %></span></td><td class="act"><%= fmtDate(a.end_date) %></td></tr><% }) %></tbody></table>
+    <table class="t"><tbody><% expiring.forEach((a) => { %><tr><td><span class="chip"><%= a.doc_type %></span></td><td><a href="<%= basePath %>/admin/r/agreements/<%= a.id %>/edit"><%= a.number || H.truncate(a.title, 50) %></a><br><span class="meta"><%= a.partner_name %></span></td><td class="act"><%= fmtDate(a.end_date) %></td></tr><% }) %></tbody></table>
     <% } %>
   </div>
 </div>
 <div class="card"><h3>Terakhir ditambahkan</h3>
-  <% if (!recent.length) { %><p class="meta">Belum ada dokumen. <a href="/admin/r/agreements/new">Tambah dokumen kerjasama</a>.</p><% } else { %>
-  <div class="tw"><table class="t"><tbody><% recent.forEach((a) => { %><tr><td><span class="chip"><%= a.doc_type %></span></td><td><a href="/admin/r/agreements/<%= a.id %>/edit"><%= a.number || H.truncate(a.title, 70) %></a></td><td><%= a.partner_name %></td><td><span class="chip <%= a.eff_status === 'aktif' ? '' : 'gray' %>"><%= label('AGREEMENT_STATUS', a.eff_status) %></span></td><td class="act"><%= fmtDate(a.created_at) %></td></tr><% }) %></tbody></table></div>
+  <% if (!recent.length) { %><p class="meta">Belum ada dokumen. <a href="<%= basePath %>/admin/r/agreements/new">Tambah dokumen kerjasama</a>.</p><% } else { %>
+  <div class="tw"><table class="t"><tbody><% recent.forEach((a) => { %><tr><td><span class="chip"><%= a.doc_type %></span></td><td><a href="<%= basePath %>/admin/r/agreements/<%= a.id %>/edit"><%= a.number || H.truncate(a.title, 70) %></a></td><td><%= a.partner_name %></td><td><span class="chip <%= a.eff_status === 'aktif' ? '' : 'gray' %>"><%= label('AGREEMENT_STATUS', a.eff_status) %></span></td><td class="act"><%= fmtDate(a.created_at) %></td></tr><% }) %></tbody></table></div>
   <% } %>
 </div>
 <%- include('../partials/admin-foot') %>

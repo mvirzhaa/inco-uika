@@ -21,7 +21,7 @@ function labelOf(lang, group, key) {
   return String(key);
 }
 
-function makeI18n(lang, settings = {}) {
+function makeI18n(lang, settings = {}, basePath = '') {
   const en = lang === 'en';
   const t = (s, vars) => {
     let out = en && dict[s] !== undefined ? dict[s] : s;
@@ -37,8 +37,10 @@ function makeI18n(lang, settings = {}) {
     return row[field] === null || row[field] === undefined ? '' : row[field];
   };
   const u = (p) => {
-    if (!en || typeof p !== 'string' || !p.startsWith('/') || NON_PREFIXED.test(p)) return p;
-    return p === '/' ? '/en/' : `/en${p}`;
+    if (typeof p !== 'string' || !p.startsWith('/') || p.startsWith('//')) return p;
+    if (basePath && (p === basePath || p.startsWith(basePath + '/'))) return p;
+    const localized = !en || NON_PREFIXED.test(p) ? p : (p === '/' ? '/en/' : `/en${p}`);
+    return basePath ? `${basePath}${localized}` : localized;
   };
   const S = (key, fallback = '') => {
     if (en && settings[`${key}_en`]) return settings[`${key}_en`];
@@ -56,10 +58,16 @@ function makeI18n(lang, settings = {}) {
 }
 
 // Mengubah URL saat ini ke bahasa lain (untuk tombol ID | EN dan hreflang)
-function altLangUrl(originalUrl, toLang) {
-  const stripped = originalUrl.replace(/^\/en(?=\/|$|\?)/, '') || '/';
-  if (toLang === 'en') return stripped === '/' ? '/en/' : '/en' + stripped;
-  return stripped.startsWith('/') ? stripped : '/' + stripped;
+function altLangUrl(originalUrl, toLang, basePath = '') {
+  let path = originalUrl || '/';
+  if (basePath && path.startsWith(basePath)) {
+    path = path.slice(basePath.length) || '/';
+  }
+  const stripped = path.replace(/^\/en(?=\/|$|\?)/, '') || '/';
+  const localized = toLang === 'en'
+    ? (stripped === '/' ? '/en/' : '/en' + stripped)
+    : (stripped.startsWith('/') ? stripped : '/' + stripped);
+  return basePath ? `${basePath}${localized}` : localized;
 }
 
 module.exports = { makeI18n, altLangUrl, labelOf };

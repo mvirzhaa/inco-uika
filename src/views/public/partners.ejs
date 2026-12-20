@@ -34,7 +34,7 @@
       <% rows.forEach((p) => { %>
       <article class="card"><div class="body">
         <div style="display:flex;gap:.8rem;align-items:center">
-          <% if (p.logo) { %><img src="<%= p.logo %>" alt="" style="width:56px;height:56px;object-fit:contain" loading="lazy"><% } %>
+          <% if (p.logo) { %><img src="<%= u(p.logo) %>" alt="" style="width:56px;height:56px;object-fit:contain" loading="lazy"><% } %>
           <h3><a href="<%= u('/mitra/' + p.slug) %>"><%= tr(p, 'name') %></a></h3>
         </div>
         <span class="meta"><%= [p.city, tr(p, 'country')].filter(Boolean).join(', ') %><% if (p.sector) { %> · <%= p.sector %><% } %></span>

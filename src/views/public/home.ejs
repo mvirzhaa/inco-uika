@@ -76,7 +76,7 @@
   <div class="grid g3">
     <% news.forEach((n) => { %>
     <article class="card">
-      <% if (n.image) { %><img class="img" src="<%= n.image %>" alt="" loading="lazy"><% } %>
+      <% if (n.image) { %><img class="img" src="<%= u(n.image) %>" alt="" loading="lazy"><% } %>
       <div class="body">
         <span class="chip"><%= label('NEWS_KINDS', n.kind) %></span>
         <h3><a href="<%= u('/berita/' + n.slug) %>"><%= tr(n, 'title') %></a></h3>
@@ -105,7 +105,7 @@
 <section class="section soft"><div class="wrap">
   <div class="section-head"><h2><%= t('Mitra Kami') %></h2></div>
   <div class="logos" tabindex="0" aria-label="<%= t('Logo mitra') %>">
-    <% logos.forEach((p) => { %><a href="<%= u('/mitra/' + p.slug) %>" title="<%= tr(p, 'name') %>"><img src="<%= p.logo %>" alt="<%= tr(p, 'name') %>" loading="lazy"></a><% }) %>
+    <% logos.forEach((p) => { %><a href="<%= u('/mitra/' + p.slug) %>" title="<%= tr(p, 'name') %>"><img src="<%= u(p.logo) %>" alt="<%= tr(p, 'name') %>" loading="lazy"></a><% }) %>
   </div>
 </div></section>
 <% } %>

@@ -3,7 +3,7 @@
   const _s = (typeof settings === 'object' && settings) ? settings : {};
 %><!doctype html>
 <html lang="<%= typeof lang !== 'undefined' ? lang : 'id' %>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title><%= code %> — <%= _s.org_short || 'INCO' %></title><link rel="stylesheet" href="/css/site.css"></head>
+<title><%= code %> — <%= _s.org_short || 'INCO' %></title><link rel="stylesheet" href="<%= (typeof u === 'function') ? u('/css/site.css') : '/css/site.css' %>"></head>
 <body><main class="wrap" style="padding:5rem 0;text-align:center">
 <div class="codebox"><%= code %></div>
 <h1 style="margin-top:1rem"><%= code === 404 ? _t('Halaman tidak ditemukan') : code === 403 ? _t('Akses ditolak') : _t('Terjadi kesalahan') %></h1>

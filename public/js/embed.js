@@ -5,7 +5,11 @@
 (function () {
   'use strict';
   var me = document.currentScript || (function () { var s = document.querySelectorAll('script[src$="/embed.js"]'); return s[s.length - 1]; })();
-  var ORIGIN = me && me.src ? new URL(me.src).origin : '';
+  var ORIGIN = '';
+  if (me && me.src) {
+    var su = new URL(me.src);
+    ORIGIN = su.origin + su.pathname.replace(/\/embed\.js$/, '');
+  }
   var CSS = ':host{display:block;font:15px/1.5 system-ui,Segoe UI,Roboto,Arial,sans-serif;color:#1b2b29}' +
     '.box{border:1px solid #dde7e5;border-radius:12px;overflow:hidden;background:#fff}.hd{background:#116e63;color:#fff;padding:.6rem 1rem;font-weight:700;display:flex;justify-content:space-between;gap:.6rem;align-items:center}' +
     '.hd a{color:#fda31b;font-size:.85em;text-decoration:none}ul{list-style:none;margin:0;padding:0}li{padding:.7rem 1rem;border-top:1px solid #eef3f2}li:first-child{border-top:0}' +

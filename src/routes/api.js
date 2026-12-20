@@ -17,7 +17,8 @@ const lang = (req) => (req.query.lang === 'en' ? 'en' : 'id');
 const pick = (row, f, lg) => (lg === 'en' && row[`${f}_en`] ? row[`${f}_en`] : row[f]);
 const lim = (req, d = 20, max = 100) => Math.min(Math.max(parseInt(req.query.limit, 10) || d, 1), max);
 const pageOf = (req) => Math.max(parseInt(req.query.page, 10) || 1, 1);
-const absFile = (req, f) => (f ? `${req.protocol}://${req.get('host')}${f}` : null);
+const baseOf = (req) => `${req.protocol}://${req.get('host')}${req.app.locals.basePath || ''}`;
+const absFile = (req, f) => (f ? `${baseOf(req)}${f}` : null);
 
 // Filter fakultas boleh berupa kode (mis. FAI) atau id
 async function facultyId(v) {
@@ -104,7 +105,7 @@ function shapeAgreement(req, a, lg) {
     level: a.level, faculty: a.faculty_name ? { code: a.faculty_code, name: pick({ n: a.faculty_name, n_en: a.faculty_name_en }, 'n', lg) } : null,
     program: a.prodi_name ? pick({ n: a.prodi_name, n_en: a.prodi_name_en }, 'n', lg) : null,
     start_date: a.start_date, end_date: a.end_date, status: a.eff_status, status_label: labelOf(lg, 'AGREEMENT_STATUS', a.eff_status),
-    scope: pick(a, 'scope', lg), file: absFile(req, a.file), url: `${req.protocol}://${req.get('host')}${lg === 'en' ? '/en' : ''}/kerjasama/dokumen/${a.id}`,
+    scope: pick(a, 'scope', lg), file: absFile(req, a.file), url: `${baseOf(req)}${lg === 'en' ? '/en' : ''}/kerjasama/dokumen/${a.id}`,
   };
 }
 
@@ -115,7 +116,7 @@ router.get('/v1/agreements/:id', wrap(async (req, res) => {
   const chain = await chainFor(a.id, { publicOnly: true });
   const node = (n) => ({ ...shapeAgreement(req, n, lg), children: n.children.map(node),
     activities: n.activities.map((x) => ({ title: pick(x, 'title', lg), type: x.type, start_date: x.start_date, status: x.status, participants: x.participants,
-      url: `${req.protocol}://${req.get('host')}${lg === 'en' ? '/en' : ''}/kerjasama/realisasi/${x.slug}` })) });
+      url: `${baseOf(req)}${lg === 'en' ? '/en' : ''}/kerjasama/realisasi/${x.slug}` })) });
   res.json({ data: { ...shapeAgreement(req, a, lg), ancestors: chain.ancestors.map((x) => shapeAgreement(req, x, lg)), tree: node(chain.tree), summary: chain.summary } });
 }));
 
@@ -132,7 +133,7 @@ router.get('/v1/activities', wrap(async (req, res) => {
      WHERE ${where.join(' AND ')} ORDER BY COALESCE(a.start_date, a.created_at::date) DESC LIMIT ${size} OFFSET ${(page - 1) * size}`, params);
   res.json({ data: rows.map((a) => ({ id: a.id, category: a.category, type: a.type, title: pick(a, 'title', lg), start_date: a.start_date, end_date: a.end_date,
     status: a.status, participants: a.participants, partner: a.partner_name ? pick({ n: a.partner_name, n_en: a.partner_name_en }, 'n', lg) : null,
-    agreement_id: a.agreement_id, image: absFile(req, a.image), url: `${req.protocol}://${req.get('host')}${lg === 'en' ? '/en' : ''}/kerjasama/realisasi/${a.slug}` })), page, limit: size });
+    agreement_id: a.agreement_id, image: absFile(req, a.image), url: `${baseOf(req)}${lg === 'en' ? '/en' : ''}/kerjasama/realisasi/${a.slug}` })), page, limit: size });
 }));
 
 // Untuk peta sebaran mitra di beranda
@@ -158,7 +159,7 @@ const FACPR = [
   { name: 'prodi', in: 'query', schema: { type: 'integer' }, description: 'Id program studi.' },
 ];
 function spec(req) {
-  const server = `${req.protocol}://${req.get('host')}`;
+  const server = baseOf(req);
   const ok = (d) => ({ 200: { description: d } });
   return {
     openapi: '3.0.3',
@@ -194,9 +195,10 @@ router.get('/docs', (req, res) => {
     return `<section><h2><code>GET ${esc(pth)}</code></h2><p>${esc(g.summary)}</p><table><tr><th>Parameter</th><th>Tipe</th><th>Keterangan</th></tr>${
       (g.parameters || []).map((p) => `<tr><td><code>${esc(p.name)}</code>${p.in === 'path' ? ' (path)' : ''}</td><td>${esc(p.schema.enum ? p.schema.enum.join(' | ') : p.schema.type + (p.schema.format ? ' (' + p.schema.format + ')' : ''))}</td><td>${esc(p.description || '')}</td></tr>`).join('')}</table></section>`;
   }).join('');
-  res.type('html').send(`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>API INCO UIKA</title><link rel="stylesheet" href="/css/site.css"></head>
+  const bp = req.app.locals.basePath || '';
+  res.type('html').send(`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>API INCO UIKA</title><link rel="stylesheet" href="${esc(bp)}/css/site.css"></head>
 <body><main class="wrap prose" style="padding:2rem 0 4rem;max-width:960px"><h1>API Kerjasama INCO UIKA</h1>
-<p>Data MoU, MoA, PKS/IA dan kegiatan realisasinya untuk website fakultas, program studi, atau situs lain. Hanya-baca, tanpa kunci API, CORS terbuka. Spesifikasi: <a href="/api/v1/openapi.json">openapi.json</a>.</p>
+<p>Data MoU, MoA, PKS/IA dan kegiatan realisasinya untuk website fakultas, program studi, atau situs lain. Hanya-baca, tanpa kunci API, CORS terbuka. Spesifikasi: <a href="${esc(bp)}/api/v1/openapi.json">openapi.json</a>.</p>
 <h2>Contoh</h2><pre style="background:#f6f9f8;padding:1rem;border-radius:10px;overflow:auto">curl "${esc(base)}/api/v1/agreements?faculty=FAI&amp;type=MoA&amp;status=aktif&amp;lang=en"</pre>
 <h2>Tempel langsung (tanpa coding)</h2>
 <pre style="background:#f6f9f8;padding:1rem;border-radius:10px;overflow:auto">&lt;div data-inco-widget="agreements" data-faculty="FAI" data-type="MoA" data-limit="10" data-lang="id"&gt;&lt;/div&gt;

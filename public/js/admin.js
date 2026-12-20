@@ -4,6 +4,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+  var BASE = document.documentElement.dataset.base || '';
 
   // ---- Menu samping (mobile)
   var mb = $('#menu-btn'), sb = $('#sidebar');
@@ -58,7 +59,7 @@
       if (!text.trim()) { status.textContent = 'Isi dulu kolom ' + (from === 'id' ? 'Indonesia' : 'English') + '.'; return; }
       if (getVal(dstId).trim() && !window.confirm('Kolom tujuan sudah terisi. Timpa dengan hasil terjemahan?')) return;
       btn.disabled = true; status.textContent = 'Menerjemahkan…';
-      fetch('/admin/translate/preview', {
+      fetch(BASE + '/admin/translate/preview', {
         method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrf },
         body: JSON.stringify({ text: text, from: from, to: to, html: html })

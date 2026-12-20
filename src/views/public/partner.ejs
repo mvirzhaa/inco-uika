@@ -26,7 +26,7 @@
       <% } %>
     </div>
     <aside class="card"><div class="body">
-      <% if (p.logo) { %><img src="<%= p.logo %>" alt="<%= tr(p, 'name') %>" style="max-height:110px;object-fit:contain"><% } %>
+      <% if (p.logo) { %><img src="<%= u(p.logo) %>" alt="<%= tr(p, 'name') %>" style="max-height:110px;object-fit:contain"><% } %>
       <dl class="kv" style="grid-template-columns:1fr;margin:0">
         <dt><%= t('Negara') %></dt><dd><%= [p.city, tr(p, 'country')].filter(Boolean).join(', ') %></dd>
         <% if (p.province) { %><dt><%= t('Provinsi') %></dt><dd><%= p.province %></dd><% } %>

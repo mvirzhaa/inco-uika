@@ -17,13 +17,27 @@ const adminCore = require('./routes/admin');
 const adminExtra = require('./routes/admin-extra');
 
 const isProd = process.env.NODE_ENV === 'production';
+const rawBase = (process.env.BASE_PATH || '').trim();
+const basePath = rawBase && rawBase !== '/' ? '/' + rawBase.replace(/^\/+|\/+$/g, '') : '';
 
 async function createApp() {
   const app = express();
+  app.locals.basePath = basePath;
   if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? 1 : process.env.TRUST_PROXY);
   app.set('view engine', 'ejs');
   app.set('views', path.join(__dirname, 'views'));
   app.disable('x-powered-by');
+  if (basePath) {
+    app.use((req, res, next) => {
+      const origRedirect = res.redirect.bind(res);
+      res.redirect = (statusOrUrl, url) => {
+        const prefix = (p) => (typeof p === 'string' && p.startsWith('/') && !p.startsWith('//') && p !== basePath && !p.startsWith(basePath + '/') ? `${basePath}${p}` : p);
+        if (typeof statusOrUrl === 'number') return origRedirect(statusOrUrl, prefix(url));
+        return origRedirect(prefix(statusOrUrl));
+      };
+      next();
+    });
+  }
 
   app.use(helmet({
     contentSecurityPolicy: {
@@ -84,7 +98,7 @@ async function createApp() {
     name: 'inco.sid',
     secret: process.env.SESSION_SECRET || (isProd ? (() => { throw new Error('SESSION_SECRET wajib diisi di produksi'); })() : 'dev-secret-change-me'),
     resave: false, saveUninitialized: false,
-    cookie: { httpOnly: true, sameSite: 'lax', secure: isProd && process.env.COOKIE_SECURE !== 'false', maxAge: 1000 * 60 * 60 * 8 },
+    cookie: { path: basePath || '/', httpOnly: true, sameSite: 'lax', secure: isProd && process.env.COOKIE_SECURE !== 'false', maxAge: 1000 * 60 * 60 * 8 },
   }));
 
   // ---- bahasa: /en/... = Inggris, tanpa awalan = Indonesia ----
@@ -111,12 +125,16 @@ async function createApp() {
   app.use(async (req, res, next) => {
     try {
       const settings = await getSettings();
-      const i18n = makeI18n(req.lang, settings);
+      const i18n = makeI18n(req.lang, settings, basePath);
+      let originUrl = `${req.protocol}://${req.get('host')}`;
+      if (process.env.PUBLIC_URL) {
+        try { originUrl = new URL(process.env.PUBLIC_URL).origin; } catch {}
+      }
       Object.assign(res.locals, i18n, {
-        H, L, settings, req,
+        H, L, settings, req, basePath, originUrl,
         csrf: () => sec.csrfToken(req),
-        altUrl: (to) => altLangUrl(req.originalUrl, to),
-        siteUrl: process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`,
+        altUrl: (to) => altLangUrl(req.originalUrl, to, basePath),
+        siteUrl: (process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}${basePath}`).replace(/\/+$/, ''),
         flash: null, title: '',
       });
       if (req.session && req.session.flash) { res.locals.flash = req.session.flash; delete req.session.flash; }
@@ -150,6 +168,12 @@ async function createApp() {
     const t = res.locals.t || ((s) => s);
     res.status(500).render('error', { code: 500, message: isProd ? t('Terjadi kesalahan pada server.') : String(err.stack || err) });
   });
+  if (basePath) {
+    const root = express();
+    root.disable('x-powered-by');
+    root.use(basePath, app);
+    return root;
+  }
   return app;
 }
 
@@ -160,6 +184,6 @@ if (require.main === module) {
     if (process.env.AUTO_MIGRATE !== 'false') await require('./migrate')();
     const app = await createApp();
     const port = parseInt(process.env.PORT || '3000', 10);
-    app.listen(port, () => console.log(`INCO UIKA berjalan di http://localhost:${port}  (terjemahan: ${tr.status().hint})`));
+    app.listen(port, () => console.log(`INCO UIKA berjalan di http://localhost:${port}${basePath}  (terjemahan: ${tr.status().hint})`));
   })().catch((e) => { console.error(e); process.exit(1); });
 }

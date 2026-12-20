@@ -15,7 +15,7 @@
   <% if (!rows.length) { %><div class="empty"><%= t('Belum ada kegiatan yang dipublikasikan.') %></div><% } else { %>
   <div class="grid g3">
     <% rows.forEach((a) => { %><article class="card">
-      <% if (a.image) { %><img class="img" src="<%= a.image %>" alt="" loading="lazy"><% } %>
+      <% if (a.image) { %><img class="img" src="<%= u(a.image) %>" alt="" loading="lazy"><% } %>
       <div class="body">
         <span><span class="chip"><%= label('ACTIVITY_CATEGORIES', a.category) %></span> <span class="chip gray"><%= a.type %></span></span>
         <h3><a href="<%= u('/kerjasama/realisasi/' + a.slug) %>"><%= tr(a, 'title') %></a></h3>

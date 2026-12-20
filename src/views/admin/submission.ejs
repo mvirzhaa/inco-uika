@@ -1,6 +1,6 @@
 <%- include('../partials/admin-head', { title }) %>
 <% const init = s.request_kind === 'initiative'; const flow = L.SUBMISSION_FLOW[s.request_kind] || L.SUBMISSION_FLOW.proposal; %>
-<div class="head"><h1><%= s.code %></h1><a class="btn sec sm" href="/admin/submissions">← Daftar pengajuan</a></div>
+<div class="head"><h1><%= s.code %></h1><a class="btn sec sm" href="<%= basePath %>/admin/submissions">← Daftar pengajuan</a></div>
 <div class="grid2">
 <div class="card">
   <p><span class="chip <%= init ? 'or' : 'blue' %>"><%= label('SUBMISSION_KINDS', s.request_kind) %></span> <span class="chip or"><%= label('SUBMISSION_STATUS', s.status) %></span></p>
@@ -23,7 +23,7 @@
       <% if (s.parent_title) { %><dt>Berinduk pada</dt><dd><%= s.parent_type %> — <%= s.parent_title %></dd><% } %>
     <% } %>
     <dt>Masuk</dt><dd><%= fmtDateTime(s.created_at) %></dd>
-    <% if (s.file) { %><dt>Lampiran</dt><dd><a href="<%= s.file %>" target="_blank" rel="noopener">Unduh berkas</a></dd><% } %>
+    <% if (s.file) { %><dt>Lampiran</dt><dd><a href="<%= u(s.file) %>" target="_blank" rel="noopener">Unduh berkas</a></dd><% } %>
   </dl>
   <h3 style="margin-top:1rem">Uraian</h3><p style="white-space:pre-wrap"><%= s.description %></p>
   <% if (s.expected_benefits) { %><h3>Manfaat yang diharapkan</h3><p style="white-space:pre-wrap"><%= s.expected_benefits %></p><% } %>
@@ -32,10 +32,10 @@
   <div class="card"><h3>Tindak lanjut</h3>
     <p class="meta">Alur: <%= flow.map((k) => label('SUBMISSION_STATUS', k)).join(' → ') %></p>
     <p>
-      <% if (!s.existing_partner_id) { %><a class="btn sec sm" href="/admin/r/partners/new?from_submission=<%= s.id %>">+ Catat sebagai mitra baru</a><% } else { %><span class="chip">Instansi sudah tercatat sebagai mitra</span><% } %>
-      <% if (s.agreement_id) { %><a class="btn sec sm" href="/admin/r/agreements/<%= s.agreement_id %>/edit">Dokumen: <%= s.agr_type %> <%= s.agr_number || '' %></a>
-      <% } else { %><a class="btn sec sm" href="/admin/r/agreements/new?from_submission=<%= s.id %>">+ Buat dokumen kerjasama</a><% } %></p>
-    <form method="post" action="/admin/submissions/<%= s.id %>/status?_csrf=<%= csrf() %>" class="form" style="grid-template-columns:1fr">
+      <% if (!s.existing_partner_id) { %><a class="btn sec sm" href="<%= basePath %>/admin/r/partners/new?from_submission=<%= s.id %>">+ Catat sebagai mitra baru</a><% } else { %><span class="chip">Instansi sudah tercatat sebagai mitra</span><% } %>
+      <% if (s.agreement_id) { %><a class="btn sec sm" href="<%= basePath %>/admin/r/agreements/<%= s.agreement_id %>/edit">Dokumen: <%= s.agr_type %> <%= s.agr_number || '' %></a>
+      <% } else { %><a class="btn sec sm" href="<%= basePath %>/admin/r/agreements/new?from_submission=<%= s.id %>">+ Buat dokumen kerjasama</a><% } %></p>
+    <form method="post" action="<%= basePath %>/admin/submissions/<%= s.id %>/status?_csrf=<%= csrf() %>" class="form" style="grid-template-columns:1fr">
       <div class="f"><label for="st">Ubah status</label><select id="st" name="status"><% Object.keys(L.SUBMISSION_STATUS).forEach((k) => { %><option value="<%= k %>" <%= s.status === k ? 'selected' : '' %>><%= label('SUBMISSION_STATUS', k) %></option><% }) %></select></div>
       <div class="f"><label for="note">Catatan</label><textarea id="note" name="note" rows="3" maxlength="1000"></textarea></div>
       <div class="f chk"><label><input type="checkbox" name="is_public" checked> Tampilkan catatan ini kepada pengusul (halaman tracking)</label></div>

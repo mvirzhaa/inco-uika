@@ -4,11 +4,11 @@
   <p><span class="chip <%= trInfo.enabled ? '' : 'red' %>"><%= trInfo.enabled ? 'Aktif' : 'Belum aktif' %></span> Penyedia: <b><%= trInfo.provider %></b> — <%= trInfo.hint %></p>
   <p class="meta">Pemakaian 30 hari: <%= usage.calls %> permintaan, <%= usage.chars %> karakter, <%= usage.failed %> gagal.</p>
   <p class="meta">Atur penyedia lewat berkas <code>.env</code>: <code>TRANSLATE_PROVIDER=libretranslate</code> (sumber terbuka, tanpa kunci API; jalankan layanan LibreTranslate) atau <code>openai</code> (butuh <code>OPENAI_API_KEY</code>).</p>
-  <form method="post" action="/admin/translate/test?_csrf=<%= csrf() %>"><button class="btn sec sm" type="submit">Uji koneksi penerjemah</button></form>
+  <form method="post" action="<%= basePath %>/admin/translate/test?_csrf=<%= csrf() %>"><button class="btn sec sm" type="submit">Uji koneksi penerjemah</button></form>
 </div>
 <div class="card"><h3>Konten yang baru terisi satu bahasa</h3>
   <p class="meta">Isi bahasa yang kosong secara massal (10 baris per klik). Terjemahan manual yang sudah ada tidak ditimpa.</p>
   <table class="t"><tbody><% rows.forEach((r) => { %><tr><td><%= r.title %></td><td><%= r.pending %> tertunda</td><td class="act">
-    <% if (r.pending) { %><form method="post" action="/admin/translate/fill/<%= r.key %>?_csrf=<%= csrf() %>" style="display:inline"><button class="btn sm" type="submit" <%= trInfo.enabled ? '' : 'disabled' %>>Terjemahkan</button></form><% } else { %><span class="chip">lengkap</span><% } %></td></tr><% }) %></tbody></table>
+    <% if (r.pending) { %><form method="post" action="<%= basePath %>/admin/translate/fill/<%= r.key %>?_csrf=<%= csrf() %>" style="display:inline"><button class="btn sm" type="submit" <%= trInfo.enabled ? '' : 'disabled' %>>Terjemahkan</button></form><% } else { %><span class="chip">lengkap</span><% } %></td></tr><% }) %></tbody></table>
 </div>
 <%- include('../partials/admin-foot') %>

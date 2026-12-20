@@ -14,7 +14,7 @@
         <% if (tr(a, 'scope')) { %><dt><%= t('Ruang lingkup') %></dt><dd><%= tr(a, 'scope') %></dd><% } %>
       </dl>
       <% if (tr(a, 'description')) { %><div class="prose"><%- H.cleanRich(tr(a, 'description')) %></div><% } %>
-      <% if (a.file) { %><p><a class="btn btn-green" href="<%= a.file %>" rel="noopener"><%= t('Unduh dokumen') %></a></p><% } %>
+      <% if (a.file) { %><p><a class="btn btn-green" href="<%= u(a.file) %>" rel="noopener"><%= t('Unduh dokumen') %></a></p><% } %>
       <% if (news.length) { %><h3><%= t('Berita terkait') %></h3><ul><% news.forEach((n) => { %><li><a href="<%= u('/berita/' + n.slug) %>"><%= tr(n, 'title') %></a> <small class="meta">· <%= fmtDate(n.published_at) %></small></li><% }) %></ul><% } %>
     </div>
     <div>

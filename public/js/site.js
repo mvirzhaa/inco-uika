@@ -4,7 +4,8 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var LANG = document.documentElement.lang === 'en' ? 'en' : 'id';
-  var P = function (p) { return LANG === 'en' ? '/en' + p : p; };
+  var BASE = document.documentElement.dataset.base || '';
+  var P = function (p) { return BASE + (LANG === 'en' ? '/en' + p : p); };
 
   // ---- navigasi mobile & dropdown ----
   var burger = $('.burger'), nav = $('#nav');
@@ -68,7 +69,7 @@
     var map = L.map(mapEl, { scrollWheelZoom: false, worldCopyJump: true }).setView([5, 105], 3);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 12, attribution: '&copy; OpenStreetMap' }).addTo(map);
     var COL = { pt_internasional: '#116e63', pt_nasional: '#1fa593', industri_internasional: '#fda31b', industri_nasional: '#e48a00', pemerintah_lembaga: '#3b6fb6', konsorsium: '#8a5cc2' };
-    fetch('/api/map?lang=' + LANG).then(function (r) { return r.json(); }).then(function (d) {
+    fetch(BASE + '/api/map?lang=' + LANG).then(function (r) { return r.json(); }).then(function (d) {
       var pts = [];
       (d.partners || d.data || d || []).forEach(function (p) {
         if (p.lat == null || p.lng == null) return;
@@ -100,7 +101,7 @@
     org.addEventListener('input', function () {
       clearTimeout(tm); var q = org.value.trim(); if (q.length < 3) return;
       tm = setTimeout(function () {
-        fetch('/api/v1/partners?limit=8&lang=' + LANG + '&q=' + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (d) {
+        fetch(BASE + '/api/v1/partners?limit=8&lang=' + LANG + '&q=' + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (d) {
           dl.textContent = ''; (d.data || d || []).forEach(function (p) { var o = document.createElement('option'); o.value = p.name; dl.appendChild(o); });
           var hit = (d.data || d || []).some(function (p) { return (p.name || '').toLowerCase() === q.toLowerCase(); });
           var h = $('#org_exists'); if (h) h.hidden = !hit;

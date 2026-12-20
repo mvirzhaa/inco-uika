@@ -12,7 +12,7 @@
     <% if (!rows.length) { %><div class="empty"><%= t('Belum ada program.') %></div><% } else { %>
     <div class="grid g2">
       <% rows.forEach((p) => { %><article class="card">
-        <% if (p.image) { %><img class="img" src="<%= p.image %>" alt="" loading="lazy"><% } %>
+        <% if (p.image) { %><img class="img" src="<%= u(p.image) %>" alt="" loading="lazy"><% } %>
         <div class="body">
           <span><span class="chip"><%= label('PROGRAM_TYPES', p.type) %></span> <span class="chip <%= p.status === 'tutup' ? 'gray' : 'orange' %>"><%= label('PROGRAM_STATUS', p.status) %></span></span>
           <h3><a href="<%= u('/program/' + p.slug) %>"><%= tr(p, 'title') %></a></h3>

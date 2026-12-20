@@ -1,5 +1,5 @@
 <%- include('../partials/admin-head', { title }) %>
-<div class="head"><h1>Pohon Rantai Dokumen</h1><a class="btn" href="/admin/r/agreements/new">+ Tambah MoU</a></div>
+<div class="head"><h1>Pohon Rantai Dokumen</h1><a class="btn" href="<%= basePath %>/admin/r/agreements/new">+ Tambah MoU</a></div>
 <p class="meta">Struktur keterhubungan: <b>MoU</b> → <b>MoA</b> → <b>PKS / IA</b> → <b>kegiatan realisasi</b>. Gunakan tautan “+” pada setiap dokumen untuk menambah turunannya langsung dari sini.</p>
 <form class="filters" method="get"><label>Mitra<select name="partner"><option value="">Semua mitra</option><% partners.forEach((p) => { %><option value="<%= p.id %>" <%= partnerId === p.id ? 'selected' : '' %>><%= p.name %></option><% }) %></select></label><button class="btn sec sm" type="submit">Terapkan</button></form>
 <% if (!groups.length) { %><div class="card meta">Belum ada dokumen.</div><% } %>
@@ -7,5 +7,5 @@
 <div class="card"><h3><%= g.name %></h3><ul class="chain"><% g.nodes.forEach((n) => { %><%- include('../partials/admin-node', { n, canAdd: user.role !== 'unit' || n.doc_type !== 'MoU' }) %><% }) %></ul></div>
 <% }) %>
 <% if (orphanActs && orphanActs.length) { %><div class="card"><h3>Kegiatan tanpa dasar dokumen</h3><p class="meta">Hubungkan setiap kegiatan ke PKS/IA (atau MoA/MoU) yang menjadi dasarnya.</p>
-  <ul><% orphanActs.forEach((a) => { %><li><a href="/admin/r/activities/<%= a.id %>/edit"><%= a.title %></a> <span class="chip gray"><%= label('ACTIVITY_CATEGORIES', a.category) %></span></li><% }) %></ul></div><% } %>
+  <ul><% orphanActs.forEach((a) => { %><li><a href="<%= basePath %>/admin/r/activities/<%= a.id %>/edit"><%= a.title %></a> <span class="chip gray"><%= label('ACTIVITY_CATEGORIES', a.category) %></span></li><% }) %></ul></div><% } %>
 <%- include('../partials/admin-foot') %>

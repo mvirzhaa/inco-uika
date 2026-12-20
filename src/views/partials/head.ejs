@@ -3,25 +3,25 @@
   const act = (p) => (p === '/' ? path === '/' : path === p || path.startsWith(p + '/'));
   const pageTitle = (title ? t(title) + ' — ' : '') + S('org_short', 'INCO') + ' ' + S('univ_name', 'UIKA');
   const desc = (typeof metaDesc !== 'undefined' && metaDesc) ? metaDesc : S('meta_description', S('site_tagline'));
-  const logo = settings.logo || '/img/uika-logo.png';
+  const logo = u(settings.logo || '/img/uika-logo.png');
   const wa = (settings.whatsapp || '').replace(/\D/g, '');
 %>
 <!doctype html>
-<html lang="<%= lang %>">
+<html lang="<%= lang %>" data-base="<%= basePath %>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><%= pageTitle %></title>
 <meta name="description" content="<%= H.truncate(desc, 160) %>">
-<link rel="canonical" href="<%= siteUrl %><%= req.originalUrl.split('?')[0] %>">
-<link rel="alternate" hreflang="id" href="<%= siteUrl %><%= altUrl('id').split('?')[0] %>">
-<link rel="alternate" hreflang="en" href="<%= siteUrl %><%= altUrl('en').split('?')[0] %>">
+<link rel="canonical" href="<%= originUrl %><%= req.originalUrl.split('?')[0] %>">
+<link rel="alternate" hreflang="id" href="<%= originUrl %><%= altUrl('id').split('?')[0] %>">
+<link rel="alternate" hreflang="en" href="<%= originUrl %><%= altUrl('en').split('?')[0] %>">
 <meta property="og:title" content="<%= pageTitle %>"><meta property="og:type" content="website">
 <meta property="og:description" content="<%= H.truncate(desc, 200) %>">
-<% if (typeof ogImage !== 'undefined' && ogImage) { %><meta property="og:image" content="<%= siteUrl %><%= ogImage %>"><% } %>
+<% if (typeof ogImage !== 'undefined' && ogImage) { %><meta property="og:image" content="<%= originUrl %><%= u(ogImage) %>"><% } %>
 <link rel="icon" href="<%= logo %>">
-<link rel="stylesheet" href="/css/site.css">
-<% if (typeof withMap !== 'undefined' && withMap) { %><link rel="stylesheet" href="/vendor/leaflet/leaflet.css"><% } %>
+<link rel="stylesheet" href="<%= u('/css/site.css') %>">
+<% if (typeof withMap !== 'undefined' && withMap) { %><link rel="stylesheet" href="<%= u('/vendor/leaflet/leaflet.css') %>"><% } %>
 </head>
 <body>
 <a class="skip" href="#main"><%= t('Lewati ke konten utama') %></a>
