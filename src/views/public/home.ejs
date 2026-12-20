@@ -2,14 +2,14 @@
 <section class="hero" aria-label="<%= t('Sorotan') %>">
   <% const fallback = [{ title: S('org_name'), subtitle: S('site_tagline'), cta_label: t('Lihat Dokumen Kerjasama'), cta_url: '/kerjasama/dokumen', cta2_label: t('Usulkan Kerjasama'), cta2_url: '/kerjasama/permintaan' }]; %>
   <% (slides.length ? slides : fallback).forEach((s) => { %>
-  <div class="slide <%= s.image ? 'has-img' : '' %>" <% if (s.image) { %>style="background-image:url('<%= s.image %>')"<% } %>>
+  <div class="slide <%= s.image ? 'has-img' : '' %>" <% if (s.image) { %>style="background-image:url('<%= u(s.image) %>')"<% } %>>
     <div class="wrap">
       <div class="kicker"><%= S('univ_name') %></div>
       <h1><%= tr(s, 'title') %></h1>
       <% if (tr(s, 'subtitle')) { %><p class="lead" style="color:#e9f6f3"><%= tr(s, 'subtitle') %></p><% } %>
       <div class="ctas">
-        <% if (tr(s, 'cta_label') && s.cta_url) { %><a class="btn btn-primary" href="<%= H.safeUrl(s.cta_url) || u(s.cta_url) %>"><%= tr(s, 'cta_label') %></a><% } %>
-        <% if (tr(s, 'cta2_label') && s.cta2_url) { %><a class="btn btn-ghost" href="<%= H.safeUrl(s.cta2_url) || u(s.cta2_url) %>"><%= tr(s, 'cta2_label') %></a><% } %>
+        <% if (tr(s, 'cta_label') && H.safeUrl(s.cta_url)) { %><a class="btn btn-primary" href="<%= u(H.safeUrl(s.cta_url)) %>"><%= tr(s, 'cta_label') %></a><% } %>
+        <% if (tr(s, 'cta2_label') && H.safeUrl(s.cta2_url)) { %><a class="btn btn-ghost" href="<%= u(H.safeUrl(s.cta2_url)) %>"><%= tr(s, 'cta2_label') %></a><% } %>
       </div>
     </div>
   </div>
